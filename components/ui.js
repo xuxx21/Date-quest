@@ -37,6 +37,8 @@ const LOOKS = {
   maya: { hair: '#24203A', bg: '#FFE1DC' }, jordan: { hair: '#7A4B2A', bg: '#DDF5E6' }, priya: { hair: '#1E1A2B', bg: '#E9E1FF' },
   theo: { hair: '#C98A3B', bg: '#DCEEFF', short: true }, sofia: { hair: '#5B3A29', bg: '#FFEFA8' }, ben: { hair: '#3A2C22', bg: '#DCEEFF', short: true },
   luna: { hair: '#E2483D', bg: '#E9E1FF' }, sam: { hair: '#24203A', bg: '#DDF5E6', short: true },
+  nina: { hair: '#8B5A3C', bg: '#FFEFA8' }, kai: { hair: '#1E1A2B', bg: '#DCEEFF', short: true }, rosa: { hair: '#4A2A1E', bg: '#FFE1DC' },
+  eli: { hair: '#6B4A2E', bg: '#E9E1FF', short: true }, june: { hair: '#2E2438', bg: '#DDF5E6' }, marco: { hair: '#1E1A2B', bg: '#FFE1DC', short: true },
 };
 export function Avatar({ person, size = 56 }) {
   if (!person) return null;

@@ -5,7 +5,8 @@ import { INTEREST_GROUPS } from '@/data/catalog';
 import { saveProfile } from '@/lib/db';
 import { Icon, Steps, useMe, DemoBanner, Avatar } from '@/components/ui';
 
-const GROUP_ICON = { food: 'gift', music: 'target', art: 'star', drinks: 'bolt', games: 'split', active: 'user' };
+const GROUP_ICON = { food: 'gift', music: 'target', art: 'star', drinks: 'bolt', games: 'split', shows: 'heart', active: 'user', wander: 'pin' };
+const MIN = 3, MAX = 10;
 
 export default function Interests() {
   const router = useRouter();
@@ -14,7 +15,7 @@ export default function Interests() {
   useEffect(() => { if (profile?.interests) setPicked(profile.interests); }, [profile]);
   if (loading) return <div className="screen" />;
 
-  const toggle = id => setPicked(p => p.includes(id) ? p.filter(x => x !== id) : p.length >= 5 ? p : [...p, id]);
+  const toggle = id => setPicked(p => p.includes(id) ? p.filter(x => x !== id) : p.length >= MAX ? p : [...p, id]);
   const next = async () => {
     await saveProfile({ id: user.id, name: user.name, avatar: user.avatar, interests: picked });
     router.push('/onboarding/when');
@@ -34,8 +35,8 @@ export default function Interests() {
           </div>
           <h1 className="h1">What would you <i>actually</i> do?</h1>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-            <span className="sub">Pick 3–5. One per group is plenty.</span>
-            <span className="tag" style={{ background: '#FFC93C' }}>{picked.length} OF 5</span>
+            <span className="sub">Pick 3–10. The more you pick, the better we match.</span>
+            <span className="tag" style={{ background: '#FFC93C' }}>{picked.length} OF {MAX}</span>
           </div>
         </div>
         <div className="body" style={{ paddingBottom: 16 }}>
@@ -62,7 +63,7 @@ export default function Interests() {
         </div>
       </div>
       <div className="bottom">
-        <button className="btn primary" disabled={picked.length < 3} onClick={next}>Next: where &amp; when</button>
+        <button className="btn primary" disabled={picked.length < MIN} onClick={next}>Next: where &amp; when</button>
       </div>
     </>
   );

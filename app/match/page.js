@@ -4,7 +4,8 @@ import { useEffect, useState } from 'react';
 import { listPool, createPlan, sendMessage, isSeed } from '@/lib/db';
 import { findBestFit, fmtTime, fmtHour } from '@/lib/match';
 import { coreById, dayLabel } from '@/lib/plan';
-import { SEED_PROFILES } from '@/data/catalog';
+import { SEED_PROFILES, INTEREST_GROUPS } from '@/data/catalog';
+const ITEM_LABEL = Object.fromEntries(INTEREST_GROUPS.flatMap(g => g.items.map(i => [i.id, i.label.toLowerCase()])));
 import MapCanvas from '@/components/MapCanvas';
 import { Icon, Avatar, useMe, DemoBanner } from '@/components/ui';
 
@@ -84,6 +85,11 @@ export default function Match() {
               </div>
             </div>
             <span style={{ fontSize: 13, color: '#4F4866', lineHeight: 1.4 }}>“{p.bio}”</span>
+            {m.shared.length > 0 && (
+              <span style={{ fontSize: 12, fontWeight: 700 }}>
+                {m.shared.length} things in common: <span style={{ fontWeight: 500, color: '#6F6A80' }}>{m.shared.slice(0, 4).map(i => ITEM_LABEL[i]).join(', ')}{m.shared.length > 4 ? '…' : ''}</span>
+              </span>
+            )}
             <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
               {m.tags.map(t => <span key={t.label} className="pill" style={{ background: t.both ? '#DCEEFF' : '#FFEFA8' }}>{t.label}</span>)}
             </div>
@@ -119,7 +125,7 @@ export default function Match() {
 
 function Searching({ tick, profile }) {
   const lines = ['Reading your window…', 'Checking who is free…', 'Finding things on near you…', 'Pairing the best person with the best place…'];
-  const faces = SEED_PROFILES.slice(0, 6);
+  const faces = SEED_PROFILES.slice(0, 10);
   return (
     <div className="screen" style={{ padding: '70px 20px 30px', gap: 18 }}>
       <h1 className="h1" style={{ fontSize: 34 }}>Finding your <i>best fit</i>…</h1>
