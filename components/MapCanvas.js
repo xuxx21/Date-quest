@@ -1,0 +1,77 @@
+'use client';
+import { useRef, useState } from 'react';
+import { NEIGHBORHOODS } from '@/data/catalog';
+import { Icon } from './ui';
+
+// Stylized map of Greenpoint + Williamsburg. Coordinates match data/catalog.js.
+// If `onChange` is given, the user can draw their range with a finger or mouse.
+const VB = { x: 0, y: 28, w: 358, h: 206 };
+
+function toPath(pts) {
+  if (!pts?.length) return '';
+  return 'M' + pts.map(p => p.join(' ')).join(' L') + ' Z';
+}
+
+// Light smoothing + thinning so a scribble becomes a clean blob
+function simplify(pts) {
+  const out = [];
+  for (const p of pts) { const l = out[out.length - 1]; if (!l || Math.hypot(p[0] - l[0], p[1] - l[1]) > 9) out.push(p); }
+  return out.map((p, i) => {
+    const a = out[(i - 1 + out.length) % out.length], c = out[(i + 1) % out.length];
+    return [Math.round((a[0] + p[0] * 2 + c[0]) / 4), Math.round((a[1] + p[1] * 2 + c[1]) / 4)];
+  });
+}
+
+export default function MapCanvas({ area, onChange, markers = [], route, height = 206, showChrome = true }) {
+  const svg = useRef(null);
+  const [draft, setDraft] = useState(null);
+  const drawing = useRef(false);
+
+  const toSvg = e => {
+    const r = svg.current.getBoundingClientRect();
+    return [Math.round(VB.x + ((e.clientX - r.left) / r.width) * VB.w), Math.round(VB.y + ((e.clientY - r.top) / r.height) * VB.h)];
+  };
+  const handlers = onChange ? {
+    onPointerDown: e => { drawing.current = true; e.currentTarget.setPointerCapture(e.pointerId); setDraft([toSvg(e)]); },
+    onPointerMove: e => { if (drawing.current) setDraft(d => [...d, toSvg(e)]); },
+    onPointerUp: () => {
+      drawing.current = false;
+      if (draft && draft.length > 8) onChange(simplify(draft));
+      setDraft(null);
+    },
+  } : {};
+
+  const shown = draft ?? area;
+  const mi2 = area?.length > 2 ? (Math.abs(area.reduce((s, p, i) => { const q = area[(i + 1) % area.length]; return s + p[0] * q[1] - q[0] * p[1]; }, 0) / 2) / 15000).toFixed(1) : '—';
+
+  return (
+    <div className="map" style={{ height }}>
+      <svg ref={svg} viewBox={`${VB.x} ${VB.y} ${VB.w} ${VB.h}`} preserveAspectRatio="xMidYMid slice"
+        style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', cursor: onChange ? 'crosshair' : 'default' }} {...handlers}>
+        <path d="M-10 40 C40 70 30 170 60 280 L-10 280Z" fill="#CDE6FF" />
+        <path d="M150 -10 L140 280 M230 -10 L250 280 M60 110 L360 96 M70 190 L360 180" stroke="#FFFFFF" strokeWidth="7" />
+        {shown?.length > 1 && (
+          <path d={draft ? 'M' + draft.map(p => p.join(' ')).join(' L') : toPath(shown)} fill={draft ? 'none' : 'rgba(255,122,104,0.16)'}
+            stroke="#E2483D" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" strokeDasharray="7 5" />
+        )}
+        {route?.length > 1 && (
+          <path d={'M' + route.map(p => `${p.x} ${p.y}`).join(' L')} stroke="#24203A" strokeWidth="1.8" strokeDasharray="1 6" strokeLinecap="round" fill="none" style={{ animation: 'dash 2s linear infinite' }} />
+        )}
+        {markers.map((m, i) => (
+          <g key={i}>
+            <circle cx={m.x} cy={m.y} r={m.core ? 12 : 7} fill={m.core ? '#E9E1FF' : m.on ? '#FFC93C' : '#FFFFFF'} stroke="#24203A" strokeWidth="1.6" />
+            {m.core && <text x={m.x} y={m.y + 4.5} textAnchor="middle" fontSize="12" fontWeight="800" fill="#24203A">★</text>}
+          </g>
+        ))}
+      </svg>
+      {NEIGHBORHOODS.map(n => <span key={n.name} className="lbl" style={{ left: n.x, top: n.y - VB.y }}>{n.name}</span>)}
+      <span className="lbl" style={{ right: 22, top: 26, color: '#8E89A0', fontWeight: 700 }}>BUSHWICK</span>
+      {onChange && showChrome && (
+        <>
+          <span className="float" style={{ left: 12, top: 12 }}><Icon name="pen" size={14} />Draw with your finger</span>
+          <span className="float" style={{ right: 12, bottom: 12, fontWeight: 800 }}>~{mi2} MI²</span>
+        </>
+      )}
+    </div>
+  );
+}

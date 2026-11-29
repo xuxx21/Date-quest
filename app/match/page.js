@@ -1,0 +1,149 @@
+'use client';
+import { useRouter } from 'next/navigation';
+import { useEffect, useState } from 'react';
+import { listPool, createPlan, sendMessage, isSeed } from '@/lib/db';
+import { findBestFit, fmtTime, fmtHour } from '@/lib/match';
+import { coreById, dayLabel } from '@/lib/plan';
+import { SEED_PROFILES } from '@/data/catalog';
+import MapCanvas from '@/components/MapCanvas';
+import { Icon, Avatar, useMe, DemoBanner } from '@/components/ui';
+
+export default function Match() {
+  const router = useRouter();
+  const { loading, user, profile } = useMe();
+  const [result, setResult] = useState(null);
+  const [phase, setPhase] = useState('searching');
+  const [skip, setSkip] = useState([]);
+  const [tick, setTick] = useState(0);
+  const [busy, setBusy] = useState(false);
+
+  useEffect(() => {
+    if (!profile) return;
+    setPhase('searching');
+    let alive = true;
+    (async () => {
+      const pool = (await listPool(user.id)).filter(p => !skip.includes(p.id));
+      const r = findBestFit({ ...profile, id: user.id }, pool);
+      setTimeout(() => { if (alive) { setResult(r); setPhase('found'); } }, skip.length ? 1200 : 2600);
+    })();
+    const t = setInterval(() => setTick(x => x + 1), 120);
+    return () => { alive = false; clearInterval(t); };
+  }, [profile, skip]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  if (loading) return <div className="screen" />;
+
+  if (phase === 'searching') return <Searching tick={tick} profile={profile} />;
+
+  const m = result?.match;
+  if (!m) return (
+    <div className="screen" style={{ justifyContent: 'center', alignItems: 'center', padding: 32, gap: 14, textAlign: 'center' }}>
+      <h1 className="h1" style={{ fontSize: 30 }}>No one fits <i>this window</i> yet.</h1>
+      <span className="sub">Try adding a day or drawing a bigger area.</span>
+      <button className="btn primary" style={{ flex: 'none', width: '100%' }} onClick={() => router.push('/onboarding/when')}>Edit my vibe</button>
+      {skip.length > 0 && <button className="btn ghost" style={{ flex: 'none', width: '100%' }} onClick={() => setSkip([])}>Start over</button>}
+    </div>
+  );
+
+  const core = coreById(m.coreId);
+  const p = m.partner;
+
+  const seePlan = async () => {
+    setBusy(true);
+    const plan = await createPlan({ user_a: user.id, user_b: p.id, core_id: core.id, day: m.day, start: m.start, percent: m.percent });
+    if (isSeed(p.id)) {
+      const seed = SEED_PROFILES.find(s => s.id === p.id);
+      await sendMessage(plan.id, { sender: p.id, body: seed.opener(core) });
+    }
+    router.push(`/plan/${plan.id}`);
+  };
+
+  return (
+    <>
+      <div className="screen">
+        <DemoBanner />
+        <div className="pad" style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+          <div className="topbar">
+            <span className="brand">Date Quest</span>
+            <span className="chip" style={{ height: 30, fontSize: 12 }}><Icon name="clock" size={13} color="#E2483D" />{dayLabel(m.day)} · {fmtHour(profile.start)}–{fmtHour(profile.end)}</span>
+          </div>
+          <h1 className="h1">Your best fit for <i>{m.dayLong}</i></h1>
+          <span className="sub">Out of {result.people} people and {result.things} things on in your window, these two fit you best.</span>
+        </div>
+
+        <div className="body" style={{ gap: 14, paddingBottom: 16 }}>
+          <div className="card rise" style={{ padding: 14, display: 'flex', flexDirection: 'column', gap: 10 }}>
+            <div style={{ display: 'flex', gap: 12, alignItems: 'center' }}>
+              <Avatar person={p} size={68} />
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 5 }}>
+                <span style={{ fontSize: 20, fontWeight: 800 }}>{p.name}{p.age ? `, ${p.age}` : ''}</span>
+                <span className="sub" style={{ fontSize: 12, color: '#E2483D' }}>{p.home}{m.inRange ? ' · inside your range' : ''}</span>
+                <span style={{ display: 'flex', gap: 6 }}>
+                  <span className="tag" style={{ background: '#FFC93C' }}>{m.percent}% MATCH</span>
+                  {m.payFits && <span className="tag" style={{ background: '#E9E1FF' }}>PAY STYLES FIT</span>}
+                </span>
+              </div>
+            </div>
+            <span style={{ fontSize: 13, color: '#4F4866', lineHeight: 1.4 }}>“{p.bio}”</span>
+            <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+              {m.tags.map(t => <span key={t.label} className="pill" style={{ background: t.both ? '#DCEEFF' : '#FFEFA8' }}>{t.label}</span>)}
+            </div>
+          </div>
+
+          <button className="ticket rise" style={{ textAlign: 'left', animationDelay: '.12s', marginTop: 6 }} onClick={seePlan}>
+            <span className="sticker" style={{ left: 12 }}>BEST FIT · YOUR CORE PLAN</span>
+            <div style={{ padding: '22px 14px 14px', display: 'flex', flexDirection: 'column', gap: 8 }}>
+              <div style={{ display: 'flex', gap: 10 }}>
+                <span className="tile" style={{ background: '#fff', border: '1.5px solid #24203A' }}><Icon name="target" size={16} color="#6B4DE0" /></span>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+                  <span style={{ fontSize: 16, fontWeight: 800, lineHeight: 1.15 }}>{core.name}</span>
+                  <span className="sub" style={{ fontSize: 12 }}>{dayLabel(m.day)} {fmtTime(m.start)}–{fmtTime(m.start + core.mins / 60)} · fits both your windows</span>
+                </div>
+              </div>
+              <span style={{ fontSize: 12, color: '#4F4866', lineHeight: 1.4 }}>Why this one: {m.why}</span>
+              <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+                {core.perks.map(x => <span key={x} className="tag" style={{ background: '#DDF5E6', fontSize: 9.5 }}>{x.toUpperCase()}</span>)}
+              </div>
+            </div>
+            <div className="stub"><b>${core.price}</b><span className="label" style={{ color: '#24203A', fontSize: 10 }}>Admit 2</span></div>
+          </button>
+          <span className="sub" style={{ fontSize: 12, textAlign: 'center' }}>Tap the ticket to see the plan</span>
+        </div>
+      </div>
+      <div className="bottom">
+        <button className="iconbtn" style={{ width: 52, height: 52, borderRadius: 26 }} aria-label="Someone else" onClick={() => setSkip(s => [...s, p.id])}><Icon name="close" /></button>
+        <button className="btn primary" onClick={seePlan} disabled={busy}>{busy ? 'Saving…' : 'See the plan'}</button>
+      </div>
+    </>
+  );
+}
+
+function Searching({ tick, profile }) {
+  const lines = ['Reading your window…', 'Checking who is free…', 'Finding things on near you…', 'Pairing the best person with the best place…'];
+  const faces = SEED_PROFILES.slice(0, 6);
+  return (
+    <div className="screen" style={{ padding: '70px 20px 30px', gap: 18 }}>
+      <h1 className="h1" style={{ fontSize: 34 }}>Finding your <i>best fit</i>…</h1>
+      <span className="sub">{lines[Math.min(lines.length - 1, Math.floor(tick / 6))]}</span>
+      <div style={{ position: 'relative' }}>
+        <MapCanvas area={profile.area} height={260} markers={[]} />
+        {faces.map((f, i) => {
+          const lit = Math.floor(tick / 3) % faces.length === i;
+          const s = 260 / 206, offX = (358 * s - 358) / 2; // map uses "slice" scaling
+          return (
+            <span key={f.id} style={{ position: 'absolute', left: f.x * s - offX - 18, top: (f.y - 28) * s - 18, transition: 'all .3s', transform: lit ? 'scale(1.15)' : 'scale(.85)', opacity: lit ? 1 : .55 }}>
+              <Avatar person={f} size={36} />
+            </span>
+          );
+        })}
+        <span style={{ position: 'absolute', left: '50%', top: '50%', width: 120, height: 120, marginLeft: -60, marginTop: -60, borderRadius: 60, border: '2px solid #FF7A68', animation: 'pulse 1.2s ease-in-out infinite', opacity: .6 }} />
+      </div>
+      <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+        {['Interests', 'Time window', 'Your drawn area', 'Pay style (private)'].map((t, i) => (
+          <span key={t} className="pill" style={{ background: tick > 4 + i * 4 ? '#DDF5E6' : '#fff', border: '1px solid #ECEAF2', transition: 'background .3s' }}>
+            {tick > 4 + i * 4 ? '✓ ' : ''}{t}
+          </span>
+        ))}
+      </div>
+    </div>
+  );
+}
