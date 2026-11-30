@@ -2,7 +2,7 @@
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
-import { signOut, DEMO, listMyPlans, listMessages } from '@/lib/db';
+import { signOut, DEMO, listMyPlans, listMessages, getPartner, saveProfile } from '@/lib/db';
 import { loadPlanView } from '@/lib/plan';
 import { questState } from '@/lib/quest';
 import { summarizeInterests } from '@/lib/plan';
@@ -37,7 +37,7 @@ export default function Me() {
           <span className="sub">{summarizeInterests(profile.interests)}</span>
         </div>
         <div className="body" style={{ paddingBottom: 18 }}>
-          <InviteCard userId={user.id} />
+          <InviteCard userId={user.id} profile={profile} />
           <div className="card" style={{ padding: 14, display: 'flex', flexDirection: 'column', gap: 10 }}>
             <span style={{ fontSize: 14, fontWeight: 800 }}>What I'd actually do</span>
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>{profile.interests.map(i => <span key={i} className="pill">{LABEL[i]}</span>)}</div>
@@ -84,8 +84,11 @@ export default function Me() {
 }
 
 // "Plan with someone you know": share a link that pairs the other person directly with you.
-function InviteCard({ userId }) {
+function InviteCard({ userId, profile }) {
   const [copied, setCopied] = useState(false);
+  const [partner, setPartner] = useState(undefined);
+  useEffect(() => { getPartner({ ...profile, id: userId }).then(setPartner); }, [userId, profile]);
+  const unlink = async () => { await saveProfile({ id: userId, partnerId: 'none' }); setPartner(null); };
   const link = typeof window !== 'undefined' ? `${window.location.origin}/pair/${userId}` : '';
   const share = async () => {
     try {
@@ -96,9 +99,22 @@ function InviteCard({ userId }) {
   return (
     <div className="card bold" style={{ position: 'relative', padding: '20px 14px 14px', display: 'flex', flexDirection: 'column', gap: 8, marginTop: 6 }}>
       <span className="sticker" style={{ background: '#E9E1FF' }}>PLAN WITH SOMEONE YOU KNOW</span>
-      <span style={{ fontSize: 14, fontWeight: 800 }}>Skip matching — invite your person</span>
-      <span className="sub" style={{ fontSize: 12 }}>They sign in, set their interests and free time, and you two get a plan together.</span>
-      <button className="btn dark sm" style={{ flex: 'none' }} onClick={share}>{copied ? 'Link copied ✓' : 'Share invite link'}</button>
+      {partner ? (
+        <>
+          <span style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+            <Avatar person={partner} size={32} />
+            <span style={{ flex: 1, fontSize: 14, fontWeight: 800 }}>Linked with {partner.name}</span>
+            <button className="pill" style={{ background: '#F5F5F7' }} onClick={unlink}>Unlink</button>
+          </span>
+          <span className="sub" style={{ fontSize: 12 }}>Plan as many dates as you like from Set a date. Each one picks a new plan.</span>
+        </>
+      ) : (
+        <>
+          <span style={{ fontSize: 14, fontWeight: 800 }}>Skip matching — link your person</span>
+          <span className="sub" style={{ fontSize: 12 }}>Send them this link. Whether they’re new or already signed up, opening it links your accounts.</span>
+          <button className="btn dark sm" style={{ flex: 'none' }} onClick={share}>{copied ? 'Link copied ✓' : 'Share invite link'}</button>
+        </>
+      )}
     </div>
   );
 }

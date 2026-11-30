@@ -1,7 +1,7 @@
 'use client';
-import { useRouter } from 'next/navigation';
-import { useEffect, useState } from 'react';
-import { listPool, createPlan, sendMessage, isSeed } from '@/lib/db';
+import { useRouter, useSearchParams } from 'next/navigation';
+import { Suspense, useEffect, useState } from 'react';
+import { listPool, createPlan, sendMessage, isSeed, getProfile, listMyPlans } from '@/lib/db';
 import { findBestFit, fmtTime, fmtHour } from '@/lib/match';
 import { coreById, dayLabel, corePrice } from '@/lib/plan';
 import { SEED_PROFILES, INTEREST_GROUPS } from '@/data/catalog';
@@ -9,8 +9,13 @@ const ITEM_LABEL = Object.fromEntries(INTEREST_GROUPS.flatMap(g => g.items.map(i
 import MapCanvas from '@/components/MapCanvas';
 import { Icon, Avatar, useMe, DemoBanner } from '@/components/ui';
 
-export default function Match() {
+export default function MatchPage() {
+  return <Suspense fallback={<div className="screen" />}><Match /></Suspense>;
+}
+
+function Match() {
   const router = useRouter();
+  const withId = useSearchParams().get('with'); // couple / friend mode: plan with your linked person
   const { loading, user, profile } = useMe();
   const [result, setResult] = useState(null);
   const [phase, setPhase] = useState('searching');
@@ -23,8 +28,16 @@ export default function Match() {
     setPhase('searching');
     let alive = true;
     (async () => {
-      const pool = (await listPool(user.id)).filter(p => !skip.includes(p.id));
-      const r = findBestFit({ ...profile, id: user.id }, pool);
+      let r;
+      if (withId) {
+        const them = await getProfile(withId);
+        const before = (await listMyPlans(user.id)).filter(p => p.user_a === withId || p.user_b === withId).map(p => p.core_id);
+        r = them ? findBestFit({ ...profile, id: user.id }, [{ ...them, x: them.x ?? 180, y: them.y ?? 130 }], { exclude: before }) : { match: null };
+        if (r.match) r.match.yourPerson = true;
+      } else {
+        const pool = (await listPool(user.id)).filter(p => !skip.includes(p.id));
+        r = findBestFit({ ...profile, id: user.id }, pool);
+      }
       setTimeout(() => { if (alive) { setResult(r); setPhase('found'); } }, skip.length ? 1200 : 2600);
     })();
     const t = setInterval(() => setTick(x => x + 1), 120);
@@ -38,8 +51,8 @@ export default function Match() {
   const m = result?.match;
   if (!m) return (
     <div className="screen" style={{ justifyContent: 'center', alignItems: 'center', padding: 32, gap: 14, textAlign: 'center' }}>
-      <h1 className="h1" style={{ fontSize: 30 }}>No one fits <i>this window</i> yet.</h1>
-      <span className="sub">Try adding a day or drawing a bigger area.</span>
+      <h1 className="h1" style={{ fontSize: 30 }}>{withId ? <>Your times <i>don’t overlap</i> yet.</> : <>No one fits <i>this window</i> yet.</>}</h1>
+      <span className="sub">{withId ? 'Both of you need the same map and at least one shared day and hour. Edit Where & when, or ask them to.' : 'Try adding a day or drawing a bigger area.'}</span>
       <button className="btn primary" style={{ flex: 'none', width: '100%' }} onClick={() => router.push('/onboarding/when')}>Edit my vibe</button>
       {skip.length > 0 && <button className="btn ghost" style={{ flex: 'none', width: '100%' }} onClick={() => setSkip([])}>Start over</button>}
     </div>
@@ -67,8 +80,8 @@ export default function Match() {
             <span className="brand">Date Quest</span>
             <span className="chip" style={{ height: 30, fontSize: 12 }}><Icon name="clock" size={13} color="#E2483D" />{dayLabel(m.day)} · {fmtHour(profile.start)}–{fmtHour(profile.end)}</span>
           </div>
-          <h1 className="h1">Your best fit for <i>{m.dayLong}</i></h1>
-          <span className="sub">Out of {result.people} people and {result.things} things on in your window, these two fit you best.</span>
+          <h1 className="h1">{m.yourPerson ? <>Your next date, <i>{m.dayLong}</i></> : <>Your best fit for <i>{m.dayLong}</i></>}</h1>
+          <span className="sub">{m.yourPerson ? `Out of ${result.things} things on in your shared window, this one fits you two best.` : `Out of ${result.people} people and ${result.things} things on in your window, these two fit you best.`}</span>
         </div>
 
         <div className="body" style={{ gap: 14, paddingBottom: 16 }}>
@@ -79,15 +92,15 @@ export default function Match() {
                 <span style={{ fontSize: 20, fontWeight: 800 }}>{p.name}{p.age ? `, ${p.age}` : ''}</span>
                 <span className="sub" style={{ fontSize: 12, color: '#E2483D' }}>{p.home}{m.inRange ? ' · inside your range' : ''}</span>
                 <span style={{ display: 'flex', gap: 6 }}>
-                  <span className="tag" style={{ background: '#FFC93C' }}>{m.percent}% MATCH</span>
+                  {m.yourPerson ? <span className="tag" style={{ background: '#FFE1DC' }}>♥ YOUR PERSON</span> : <span className="tag" style={{ background: '#FFC93C' }}>{m.percent}% MATCH</span>}
                   {m.payFits && <span className="tag" style={{ background: '#E9E1FF' }}>PAY STYLES FIT</span>}
                 </span>
               </div>
             </div>
-            <span style={{ fontSize: 13, color: '#4F4866', lineHeight: 1.4 }}>“{p.bio}”</span>
+            {p.bio && <span style={{ fontSize: 13, color: '#4F4866', lineHeight: 1.4 }}>“{p.bio}”</span>}
             {m.shared.length > 0 && (
               <span style={{ fontSize: 12, fontWeight: 700 }}>
-                {m.shared.length} things in common: <span style={{ fontWeight: 500, color: '#6F6A80' }}>{m.shared.slice(0, 4).map(i => ITEM_LABEL[i]).join(', ')}{m.shared.length > 4 ? '…' : ''}</span>
+                {m.shared.length} {m.shared.length === 1 ? 'thing' : 'things'} in common: <span style={{ fontWeight: 500, color: '#6F6A80' }}>{m.shared.slice(0, 4).map(i => ITEM_LABEL[i]).join(', ')}{m.shared.length > 4 ? '…' : ''}</span>
               </span>
             )}
             <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
@@ -117,7 +130,7 @@ export default function Match() {
         </div>
       </div>
       <div className="bottom">
-        <button className="iconbtn" style={{ width: 52, height: 52, borderRadius: 26 }} aria-label="Someone else" onClick={() => setSkip(s => [...s, p.id])}><Icon name="close" /></button>
+        {!m.yourPerson && <button className="iconbtn" style={{ width: 52, height: 52, borderRadius: 26 }} aria-label="Someone else" onClick={() => setSkip(s => [...s, p.id])}><Icon name="close" /></button>}
         <button className="btn primary" onClick={seePlan} disabled={busy}>{busy ? 'Saving…' : 'See the plan'}</button>
       </div>
     </>

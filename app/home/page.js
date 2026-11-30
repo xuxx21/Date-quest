@@ -1,7 +1,7 @@
 'use client';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
-import { listMyPlans } from '@/lib/db';
+import { listMyPlans, getPartner } from '@/lib/db';
 import { fmtHour } from '@/lib/match';
 import { loadPlanView, summarizeInterests, dayLabel } from '@/lib/plan';
 import { regionOf } from '@/data/catalog';
@@ -10,10 +10,12 @@ import { Icon, Avatar, TabBar, useMe, DemoBanner } from '@/components/ui';
 export default function Home() {
   const { loading, user, profile } = useMe();
   const [plans, setPlans] = useState([]);
+  const [partner, setPartner] = useState(null);
 
   useEffect(() => {
     if (!user) return;
     (async () => {
+      setPartner(await getPartner({ ...profile, id: user.id }));
       const rows = await listMyPlans(user.id);
       setPlans(await Promise.all(rows.slice(0, 3).map(p => loadPlanView(p, user.id))));
     })();
@@ -50,6 +52,18 @@ export default function Home() {
               <Link href="/match" className="btn primary" style={{ height: 48 }}><Icon name="heart" color="#fff" width={2} />Find my best fit</Link>
             </div>
           </div>
+
+          {partner && (
+            <div className="card bold rise" style={{ position: 'relative', padding: '20px 14px 14px', display: 'flex', alignItems: 'center', gap: 12, marginTop: 6, background: 'linear-gradient(135deg, #FFF1F6, #F3EEFF)' }}>
+              <span className="sticker" style={{ background: '#FFE1DC' }}>♥ COUPLE / FRIEND MODE</span>
+              <span style={{ display: 'flex' }}><Avatar person={user} size={40} /><span style={{ marginLeft: -10 }}><Avatar person={partner} size={40} /></span></span>
+              <div style={{ flex: 1, display: 'flex', flexDirection: 'column' }}>
+                <span style={{ fontSize: 15, fontWeight: 800 }}>You + {partner.name}</span>
+                <span className="sub" style={{ fontSize: 12 }}>A new plan each time, no matching</span>
+              </div>
+              <Link href={`/match?with=${partner.id}`} className="btn primary sm" style={{ flex: 'none', padding: '0 14px' }}>Plan a date</Link>
+            </div>
+          )}
 
           {plans.length > 0 && (
             <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>

@@ -97,3 +97,6 @@ alter table public.plans add column if not exists sidequest_paid boolean default
 
 -- ===== Regions (brooklyn | midtown holiday map) =====
 alter table public.profiles add column if not exists region text default 'brooklyn';
+
+-- ===== Couple / friend mode: link two accounts =====
+alter table public.profiles add column if not exists partner_id text;  -- linked person's id, or 'none' after unlinking

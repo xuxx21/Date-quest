@@ -56,7 +56,7 @@ Venue names are fictional placeholders and perks are concept perks, not real par
 
 ## Testing with people who already know each other
 
-Me → **Share invite link** gives a link like `/pair/<your id>`. Whoever opens it signs in, sets up, and is paired **directly with you** (no random matching) — good for friend or couple tests before opening matching to everyone. Both people need overlapping free days/hours in the same map.
+Me → **Share invite link** gives a link like `/pair/<your id>`. Whoever opens it — new or already signed up — gets their account **linked to yours** (couple / friend mode). After that, either of you taps **Plan a date** on Home as often as you like; each time it picks a plan you two haven't done yet, with no random matching. Unlink from Me. Both people need overlapping free days/hours on the same map.
 
 ## Holiday routes
 
