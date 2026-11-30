@@ -8,7 +8,7 @@ import { questState } from '@/lib/quest';
 import { rewardCode } from '@/lib/quest';
 import { Icon, Back, useMe, DemoBanner } from '@/components/ui';
 
-const TILES = ['#DCEEFF', '#FFEFA8', '#FFE1DC', '#E9E1FF'];
+const TILES = ['#DCEEFB', '#FFF0B8', '#FFE3EA', '#DCEEFB'];
 const fmt = iso => iso ? new Date(iso).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) : null;
 
 // "Your night, in quests" — only you can see your journal.
@@ -42,7 +42,7 @@ export default function Journal() {
         <div className="pad" style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
           <div className="topbar">
             <Back href="/me" />
-            <span className="tag" style={{ background: '#FFC93C', transform: 'rotate(2deg)' }}>{played.length} OF {qs.quests.length} QUESTS · {qs.stamps} ★</span>
+            <span className="tag" style={{ background: '#FFD45C', transform: 'rotate(2deg)' }}>{played.length} OF {qs.quests.length} QUESTS · {qs.stamps} ★</span>
           </div>
           <h1 className="h1">Your night, <i>in quests</i></h1>
           <span className="sub">{date} · {time} · with {partner.name} · {stops.join(' → ')}</span>
@@ -50,7 +50,7 @@ export default function Journal() {
         <div className="body" style={{ paddingBottom: 16 }}>
           {played.length === 0 && <div className="card" style={{ padding: 16 }}><span className="sub">{v.sq ? 'No quests played this time.' : 'No sidequest this time. Add one to your next plan to get quest games and a reward.'}</span></div>}
           {qs.rewardUnlocked && (
-            <div className="ticket" style={{ gridTemplateColumns: '1fr 96px', background: 'linear-gradient(135deg, #DDF5E6, #FFEFA8)', marginTop: 6 }}>
+            <div className="ticket" style={{ gridTemplateColumns: '1fr 96px', background: '#FFD45C', marginTop: 6 }}>
               <span className="sticker" style={{ left: 12 }}>REWARD UNLOCKED</span>
               <div style={{ padding: '20px 14px 14px', display: 'flex', flexDirection: 'column', gap: 2 }}>
                 <span style={{ fontSize: 15, fontWeight: 800 }}>🎁 {v.sq.reward}</span>
@@ -63,8 +63,8 @@ export default function Journal() {
             {played.map((q, i) => {
               const ans = qs.answers[q.id] || {};
               return (
-                <div key={q.id} className="rise" style={{ background: '#fff', padding: 8, paddingBottom: 12, borderRadius: 6, boxShadow: '0 2px 10px rgba(36,32,58,.10)', border: '1px solid #ECEAF2', transform: `rotate(${i % 2 ? 2 : -2}deg)`, display: 'flex', flexDirection: 'column', gap: 8, animationDelay: `${i * 0.08}s` }}>
-                  <div style={{ height: 96, borderRadius: 3, background: TILES[i % 4], backgroundImage: 'radial-gradient(rgba(36,32,58,.12) 1px, transparent 1.3px)', backgroundSize: '10px 10px', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 8, textAlign: 'center' }}>
+                <div key={q.id} className="rise" style={{ background: '#FFFAEF', padding: 8, paddingBottom: 12, borderRadius: 6, boxShadow: '0 2px 10px rgba(59,31,27,.10)', border: '1px solid #EADFC8', transform: `rotate(${i % 2 ? 2 : -2}deg)`, display: 'flex', flexDirection: 'column', gap: 8, animationDelay: `${i * 0.08}s` }}>
+                  <div style={{ height: 96, borderRadius: 3, background: TILES[i % 4], backgroundImage: 'radial-gradient(rgba(59,31,27,.12) 1px, transparent 1.3px)', backgroundSize: '10px 10px', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 8, textAlign: 'center' }}>
                     {q.kind === 'dare'
                       ? <Icon name="check" size={26} width={2.4} />
                       : <span style={{ fontSize: 13, fontWeight: 700, lineHeight: 1.3 }}>{ans[user.id] ?? '—'}<br /><span style={{ opacity: .5 }}>&amp;</span><br />{ans[v.partnerId] ?? '—'}</span>}
@@ -78,7 +78,7 @@ export default function Journal() {
             const ans = qs.answers[q.id] || {};
             return (
               <div key={q.id} className="card bold" style={{ padding: 14, display: 'flex', flexDirection: 'column', gap: 6 }}>
-                <span className="label" style={{ color: '#6B4DE0' }}>Revealed · {q.title}</span>
+                <span className="label" style={{ color: '#2E8B3E' }}>Revealed · {q.title}</span>
                 <span style={{ fontSize: 13 }}><b>You for {partner.name}:</b> {ans[user.id]}</span>
                 <span style={{ fontSize: 13 }}><b>{partner.name} for you:</b> {ans[v.partnerId]}</span>
               </div>

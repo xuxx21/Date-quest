@@ -3,6 +3,7 @@ import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { signInWithGoogle, DEMO } from '@/lib/db';
 import { DemoBanner } from '@/components/ui';
+import { HolidayPanel } from '@/components/Doodles';
 
 function GoogleG() {
   return (
@@ -24,22 +25,19 @@ export default function Login() {
     if (r?.demo) router.replace('/onboarding/interests');
   };
   return (
-    <div className="screen" style={{ background: 'radial-gradient(120% 60% at 20% 10%, #FFE1DC 0%, transparent 60%), radial-gradient(90% 50% at 90% 40%, #E9E1FF 0%, transparent 60%), radial-gradient(80% 40% at 30% 80%, #FFEFA8 0%, transparent 60%), #F5F5F7' }}>
+    <div className="screen">
       <DemoBanner />
-      <div className="pad" style={{ flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: 18 }}>
-        <svg width="84" height="84" viewBox="0 0 84 84" aria-hidden="true" className="rise">
-          <rect width="84" height="84" rx="22" fill="#fff" stroke="#ECEAF2" />
-          <path d="M22 58 C30 40 46 52 54 34 C58 26 62 24 64 22" stroke="#24203A" strokeWidth="2.4" strokeDasharray="1 6" strokeLinecap="round" fill="none" />
-          <path d="M22 62s-7-4.4-7-10a4 4 0 017-2.6A4 4 0 0129 52c0 5.6-7 10-7 10z" fill="#FF7A68" />
-          <text x="64" y="27" textAnchor="middle" fontSize="16" fill="#FFC93C" stroke="#24203A" strokeWidth=".8">★</text>
-        </svg>
+      <div className="pad" style={{ flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: 16 }}>
+        <HolidayPanel height={250} kinds={['skate', 'tree', 'cocoa', 'menorah', 'gift']} style={{ marginTop: 6 }}>
+          <span style={{ position: 'absolute', left: 16, bottom: 12, color: '#FBF3E1', fontWeight: 800, fontStretch: '74%', fontSize: 18, letterSpacing: '-0.02em', background: '#D93A2B', paddingRight: 6 }}>WINTER BREAK · DEC 20 – JAN 24</span>
+        </HolidayPanel>
         <h1 className="h1 rise" style={{ fontSize: 48, animationDelay: '.05s' }}>The best person,<br /><i>the best plan</i>.</h1>
         <p className="sub rise" style={{ fontSize: 15, margin: 0, animationDelay: '.1s' }}>
           NYC has too many options. Tell us what you'd actually do and when you're free — we find who and where fits you best.
         </p>
       </div>
       <div className="bottom" style={{ flexDirection: 'column', background: 'none' }}>
-        <button className="btn ghost" style={{ flex: 'none', border: '1.5px solid #24203A' }} onClick={go} disabled={busy}>
+        <button className="btn ghost" style={{ flex: 'none', border: '2px solid #3B1F1B', boxShadow: '0 4px 0 #3B1F1B' }} onClick={go} disabled={busy}>
           <GoogleG />{busy ? 'Opening Google…' : 'Continue with Google'}
         </button>
         <span className="sub" style={{ textAlign: 'center', fontSize: 11 }}>

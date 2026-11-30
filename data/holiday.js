@@ -64,37 +64,37 @@ export const HOLIDAY_CORES = [
 export const HOLIDAY_ADDONS = [
   // Midtown
   { id: 'columbus-market', region: 'midtown', holiday: true, name: 'Columbus Circle market cocoa crawl', label: 'HOLIDAY MARKET', tags: ['food-markets', 'dessert'], x: 82, y: 78, free: true,
-    until: 'Dec 1 – 31', tile: '#FFE1DC', reward: 'Hot cocoa for two' },
+    until: 'Dec 1 – 31', tile: '#FFE3EA', reward: 'Hot cocoa for two' },
   { id: 'window-hunt', region: 'midtown', holiday: true, name: 'Window hunt: Saks → Bergdorf → Tiffany', label: 'WINDOWS', tags: ['photo-walks', 'galleries'], x: 232, y: 96, free: true,
-    until: 'best after 5pm', tile: '#E9E1FF', reward: 'A printed photo of you two' },
+    until: 'best after 5pm', tile: '#DCEEFB', reward: 'A printed photo of you two' },
   { id: 'menorah-gap', region: 'midtown', holiday: true, name: 'World’s largest menorah lighting', label: 'HANUKKAH', tags: ['photo-walks', 'live-gigs'], x: 236, y: 78, free: true,
-    until: 'nightly Dec 4 – 12', tile: '#DCEEFF', reward: 'Donuts for two' },
+    until: 'nightly Dec 4 – 12', tile: '#DCEEFB', reward: 'Donuts for two' },
   { id: 'bryant-shops', region: 'midtown', holiday: true, name: 'Holiday Shops gift swap', label: 'SHOPS', tags: ['flea-markets', 'food-markets'], x: 172, y: 166, free: true,
-    until: 'through Jan 3', tile: '#DDF5E6', reward: '$5 off at a kiosk' },
+    until: 'through Jan 3', tile: '#DFF2D8', reward: '$5 off at a kiosk' },
   { id: 'gct-whisper', region: 'midtown', holiday: true, name: 'Grand Central trains + whispering gallery', label: 'INDOORS', tags: ['museums', 'galleries'], x: 260, y: 180, free: true,
-    until: 'Mon–Fri til 7:30pm', tile: '#DCEEFF', reward: 'A mini train-print' },
+    until: 'Mon–Fri til 7:30pm', tile: '#DCEEFB', reward: 'A mini train-print' },
   { id: 'macys-herald', region: 'midtown', holiday: true, name: 'Macy’s windows + Holiday Square', label: 'HERALD SQ', tags: ['photo-walks', 'flea-markets', 'dessert'], x: 150, y: 210, free: true,
-    until: 'Nov 12 – Jan 2', tile: '#FFEFA8', reward: 'A free ornament' },
+    until: 'Nov 12 – Jan 2', tile: '#FFF0B8', reward: 'A free ornament' },
 
   // Citywide
   { id: 'bk-menorah', region: 'citywide', holiday: true, name: 'Grand Army Plaza menorah, Brooklyn', label: 'HANUKKAH', tags: ['live-gigs', 'food-markets'], x: 172, y: 188, free: true,
-    until: 'nightly Dec 4 – 12 · latkes', tile: '#DCEEFF', reward: 'Hot drinks for two' },
+    until: 'nightly Dec 4 – 12 · latkes', tile: '#DCEEFB', reward: 'Hot drinks for two' },
   { id: 'fad-dumbo', region: 'citywide', holiday: true, name: 'FAD holiday market at Empire Stores', label: 'MAKERS', tags: ['flea-markets', 'galleries', 'plant-shops'], x: 152, y: 162, free: true,
-    until: 'daily Nov 30 – Dec 20', tile: '#DDF5E6', reward: 'A small maker gift' },
+    until: 'daily Nov 30 – Dec 20', tile: '#DFF2D8', reward: 'A small maker gift' },
   { id: 'dumbo-flea', region: 'citywide', holiday: true, name: 'Brooklyn Flea DUMBO holiday edition', label: 'VINTAGE', tags: ['thrift', 'flea-markets'], x: 140, y: 172, free: true,
-    until: 'Sat–Sun through December', tile: '#FFEFA8', reward: '$5 off vintage' },
+    until: 'Sat–Sun through December', tile: '#FFF0B8', reward: '$5 off vintage' },
   { id: 'dyker-cocoa', region: 'citywide', holiday: true, name: 'Dyker Heights best-house vote', label: 'LIGHTS', tags: ['photo-walks', 'dessert'], x: 140, y: 222, free: true,
-    until: 'evenings, early Dec – early Jan', tile: '#FFE1DC', reward: 'Cocoa for two' },
+    until: 'evenings, early Dec – early Jan', tile: '#FFE3EA', reward: 'Cocoa for two' },
 
   // North Brooklyn (existing map)
   { id: 'wburg-winter-village', region: 'brooklyn', holiday: true, name: 'Williamsburg Winter Village', label: 'HOLIDAY · WEEKENDS', tags: ['food-markets', 'flea-markets', 'dessert'], x: 170, y: 122,
     venueCost: '~$12 entry each (2025)', ticketUrl: 'https://www.williamsburgwintervillage.com',
-    until: 'Fri–Sun in Dec (2026 dates TBC)', tile: '#FFE1DC', reward: 'Spiked cider for two' },
+    until: 'Fri–Sun in Dec (2026 dates TBC)', tile: '#FFE3EA', reward: 'Spiked cider for two' },
   { id: 'vale-rink', region: 'brooklyn', holiday: true, name: 'Rooftop rink at Westlight', label: 'HOLIDAY · ROOFTOP', tags: ['skating', 'rooftops', 'sunsets'], x: 186, y: 150,
     venueCost: 'pay at the rink',
-    until: 'winter (2026 dates TBC)', tile: '#DCEEFF', reward: 'A cocoa upgrade' },
+    until: 'winter (2026 dates TBC)', tile: '#DCEEFB', reward: 'A cocoa upgrade' },
   { id: 'greenpointers-market', region: 'brooklyn', holiday: true, name: 'Greenpointers Holiday Market', label: 'HOLIDAY · DEC 6', tags: ['flea-markets', 'food-markets', 'plant-shops'], x: 110, y: 70, free: true,
-    until: 'Sun Dec 6, one day only', tile: '#DDF5E6', reward: 'Mulled wine for two' },
+    until: 'Sun Dec 6, one day only', tile: '#DFF2D8', reward: 'Mulled wine for two' },
 ];
 
 const pack = (...cards) => cards;

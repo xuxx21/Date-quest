@@ -52,9 +52,9 @@ export default function Rate() {
         <div className="pad" style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
           <div className="topbar">
             <span style={{ display: 'flex' }}><Avatar person={user} size={36} /><span style={{ marginLeft: -8 }}><Avatar person={partner} size={36} /></span></span>
-            <span className="tag" style={{ background: '#FFC93C', transform: 'rotate(2deg)' }}>QUEST COMPLETE · {qs.stamps} ★</span>
+            <span className="tag" style={{ background: '#FFD45C', transform: 'rotate(2deg)' }}>QUEST COMPLETE · {qs.stamps} ★</span>
           </div>
-          <div style={{ display: 'flex', gap: 10, alignItems: 'center', padding: '12px 14px', borderRadius: 16, background: '#24203A', color: '#fff' }}>
+          <div style={{ display: 'flex', gap: 10, alignItems: 'center', padding: '12px 14px', borderRadius: 16, background: '#3B1F1B', color: '#FFFAEF' }}>
             <Icon name="chat" color="#fff" />
             <div style={{ display: 'flex', flexDirection: 'column' }}>
               <span style={{ fontSize: 13, fontWeight: 800 }}>Ending the date closes your chat with {partner.name}</span>
@@ -72,10 +72,10 @@ export default function Rate() {
           <div className="card" style={{ padding: 14, display: 'flex', flexDirection: 'column', gap: 10 }}>
             <span style={{ fontSize: 14, fontWeight: 800 }}>Which moment was best?</span>
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
-              {moments.map(m => <button key={m} className={'chip' + (a.best === m ? ' on' : '')} style={a.best === m ? { background: '#E9E1FF' } : {}} onClick={() => set('best', m)}>{m}</button>)}
+              {moments.map(m => <button key={m} className={'chip' + (a.best === m ? ' on' : '')} style={a.best === m ? { background: '#DCEEFB' } : {}} onClick={() => set('best', m)}>{m}</button>)}
             </div>
           </div>
-          <span className="sub" style={{ fontSize: 12, textAlign: 'center' }}>Something off? <b style={{ color: '#24203A' }}>Report privately</b></span>
+          <span className="sub" style={{ fontSize: 12, textAlign: 'center' }}>Something off? <b style={{ color: '#3B1F1B' }}>Report privately</b></span>
         </div>
       </div>
       <div className="bottom">
@@ -91,7 +91,7 @@ function Q({ title, opts, val, on, note }) {
       <span style={{ fontSize: 14, fontWeight: 800 }}>{title}</span>
       <div style={{ display: 'grid', gridTemplateColumns: `repeat(${opts.length}, 1fr)`, gap: 6 }}>
         {opts.map(o => (
-          <button key={o} onClick={() => on(o)} style={{ height: 40, borderRadius: 999, fontSize: 13, fontWeight: 700, background: val === o ? '#24203A' : '#fff', color: val === o ? '#fff' : '#24203A', border: val === o ? 'none' : '1px solid #ECEAF2' }}>{o}</button>
+          <button key={o} onClick={() => on(o)} style={{ height: 40, borderRadius: 999, fontSize: 13, fontWeight: 700, background: val === o ? '#3B1F1B' : '#FFFAEF', color: val === o ? '#FFFAEF' : '#3B1F1B', border: val === o ? 'none' : '1px solid #EADFC8' }}>{o}</button>
         ))}
       </div>
       {note && <span className="sub" style={{ fontSize: 11 }}>{note}</span>}

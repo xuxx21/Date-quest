@@ -10,6 +10,7 @@ import MapCanvas from '@/components/MapCanvas';
 import TicketBonus from '@/components/TicketBonus';
 import { questState } from '@/lib/quest';
 import { Icon, Avatar, Back, useMe, DemoBanner } from '@/components/ui';
+import { ArtBadge } from '@/components/Doodles';
 
 export default function Plan() {
   const { id } = useParams();
@@ -82,53 +83,53 @@ export default function Plan() {
           </div>
 
           <div className="ticket" style={{ gridTemplateColumns: '1fr 84px', marginTop: 6 }}>
-            <span className="sticker" style={{ left: 12, background: '#FFC93C' }}>CORE · {core.mins} MIN</span>
+            <span className="sticker" style={{ left: 12, background: '#FFD45C' }}>CORE · {core.mins} MIN</span>
             <div style={{ padding: '20px 14px 14px', display: 'flex', gap: 10, alignItems: 'center' }}>
-              <span className="tile" style={{ background: '#fff', border: '1.5px solid #24203A' }}><Icon name="target" size={16} color="#6B4DE0" /></span>
+              <ArtBadge item={core} />
               <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
                 <span style={{ fontSize: 15, fontWeight: 800 }}>{core.venue}</span>
                 <span className="sub" style={{ fontSize: 12 }}>{fmtTime(plan.start)}–{v.endTime} · then you decide</span>
               </div>
             </div>
-            <div className="stub"><b style={{ fontSize: corePrice(core).length > 4 ? 14 : 22 }}>{corePrice(core)}</b><span className="label" style={{ color: '#24203A', fontSize: 10 }}>{core.price ? 'Admit 2' : 'for two'}</span></div>
+            <div className="stub"><b style={{ fontSize: corePrice(core).length > 4 ? 14 : 22 }}>{corePrice(core)}</b><span className="label" style={{ color: '#3B1F1B', fontSize: 10 }}>{core.price ? 'Admit 2' : 'for two'}</span></div>
           </div>
 
           <span className="sub" style={{ fontSize: 12, lineHeight: 1.4 }}>{core.blurb}{core.priceNote ? ` (${core.priceNote}.)` : ''}</span>
-          {core.holiday && <span style={{ fontSize: 12, fontWeight: 700, color: '#E2483D', marginTop: -6 }}>🎄 {core.season}</span>}
+          {core.holiday && <span style={{ fontSize: 12, fontWeight: 700, color: '#D93A2B', marginTop: -6 }}>🎄 {core.season}</span>}
           <TicketBonus item={core} planId={id} userId={user.id} claimed={claimed(core)} onChange={refresh} />
           <div style={{ display: 'flex', alignItems: 'center', gap: 8, margin: '4px 0 0' }}>
-            <span style={{ flex: 1, borderTop: '1px dashed #C9C5D6' }} />
-            <span style={{ fontSize: 12, fontWeight: 700, color: '#6F6A80' }}>If it's going well · add a sidequest</span>
-            <span style={{ flex: 1, borderTop: '1px dashed #C9C5D6' }} />
+            <span style={{ flex: 1, borderTop: '1px dashed #D9C9A8' }} />
+            <span style={{ fontSize: 12, fontWeight: 700, color: '#7A5E54' }}>If it's going well · add a sidequest</span>
+            <span style={{ flex: 1, borderTop: '1px dashed #D9C9A8' }} />
           </div>
           <span className="sub" style={{ fontSize: 12, lineHeight: 1.4, textAlign: 'center' }}>
-            Each sidequest comes with a pack of quest games — <b style={{ color: '#E2483D' }}>free for a limited time</b>. Finish them all to unlock a reward. Added only if you both say yes.
+            Each sidequest comes with a pack of quest games — <b style={{ color: '#D93A2B' }}>free for a limited time</b>. Finish them all to unlock a reward. Added only if you both say yes.
           </span>
 
           {sideqs.map((a, i) => {
             const on = plan.sidequest === a.id;
             const n = questsFor(a.id).length;
             return (
-              <button key={a.id} onClick={() => choose(a)} className="card" style={{ position: 'relative', textAlign: 'left', padding: i === 0 ? '20px 14px 14px' : '16px 14px 14px', marginTop: 6, border: on ? '1.5px solid #E2483D' : '1px solid #ECEAF2', boxShadow: on ? '0 0 0 4px rgba(226,72,61,.10)' : undefined, display: 'flex', flexDirection: 'column', gap: 8 }}>
-                <span className="sticker" style={{ background: i === 0 ? '#FFC93C' : a.holiday ? '#FFE1DC' : '#fff', fontSize: 9 }}>{i === 0 ? 'BEST FIT FOR YOU TWO' : a.label}</span>
+              <button key={a.id} onClick={() => choose(a)} className="card" style={{ position: 'relative', textAlign: 'left', padding: i === 0 ? '20px 14px 14px' : '16px 14px 14px', marginTop: 6, border: on ? '1.5px solid #D93A2B' : '1px solid #EADFC8', boxShadow: on ? '0 0 0 4px rgba(217,58,43,.10)' : undefined, display: 'flex', flexDirection: 'column', gap: 8 }}>
+                <span className="sticker" style={{ background: i === 0 ? '#FFD45C' : a.holiday ? '#FFE3EA' : '#FFFAEF', fontSize: 9 }}>{i === 0 ? 'BEST FIT FOR YOU TWO' : a.label}</span>
                 <div style={{ display: 'flex', gap: 12, alignItems: 'center' }}>
-                  <span className="tile" style={{ background: a.tile }}><Icon name="star" size={15} /></span>
+                  <ArtBadge item={a} size={40} />
                   <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 2 }}>
                     <span style={{ fontSize: 15, fontWeight: 800 }}>{a.name}</span>
                     <span className="sub" style={{ fontSize: 12 }}>{a.walkText} · {a.until}</span>
                   </div>
                   <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end' }}>
-                    <span style={{ fontSize: 15, fontWeight: 800, color: '#E2483D' }}>FREE</span>
+                    <span style={{ fontSize: 15, fontWeight: 800, color: '#D93A2B' }}>FREE</span>
                     <span className="label" style={{ fontSize: 9 }}><s>$5</s> · limited</span>
                   </div>
-                  <span style={{ width: 22, height: 22, borderRadius: 11, border: on ? '6px solid #E2483D' : '1.5px solid #C9C5D6', flex: 'none' }} />
+                  <span style={{ width: 22, height: 22, borderRadius: 11, border: on ? '6px solid #D93A2B' : '1.5px solid #D9C9A8', flex: 'none' }} />
                 </div>
                 <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
-                  <span className="tag" style={{ background: '#E9E1FF', fontSize: 9.5, height: 22 }}>{n} QUEST GAMES</span>
-                  <span className="tag" style={{ background: '#DDF5E6', fontSize: 9.5, height: 22 }}>🎁 {a.reward.toUpperCase()}</span>
-                  <span className="tag" style={{ background: '#fff', fontSize: 9.5, height: 22 }}>{(a.free ? 'Event is free' : a.ticketUrl ? 'Tickets on official site' : a.venueCost ?? `~$${a.ticket} for two at venue`).toUpperCase()}</span>
+                  <span className="tag" style={{ background: '#DCEEFB', fontSize: 9.5, height: 22 }}>{n} QUEST GAMES</span>
+                  <span className="tag" style={{ background: '#DFF2D8', fontSize: 9.5, height: 22 }}>🎁 {a.reward.toUpperCase()}</span>
+                  <span className="tag" style={{ background: '#FFFAEF', fontSize: 9.5, height: 22 }}>{(a.free ? 'Event is free' : a.ticketUrl ? 'Tickets on official site' : a.venueCost ?? `~$${a.ticket} for two at venue`).toUpperCase()}</span>
                 </div>
-                {on && !v.sqMine && !plan.sidequest_ok && <span className="rise" style={{ fontSize: 12, fontWeight: 800, color: '#6B4DE0' }}>♥ {partner.name} picked this one</span>}
+                {on && !v.sqMine && !plan.sidequest_ok && <span className="rise" style={{ fontSize: 12, fontWeight: 800, color: '#2E8B3E' }}>♥ {partner.name} picked this one</span>}
               </button>
             );
           })}
@@ -137,16 +138,16 @@ export default function Plan() {
 
       <div className="bottom" style={{ flexDirection: 'column' }}>
         {sq && !locked && (
-          <div className="rise" style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '10px 12px', borderRadius: 16, background: '#fff', border: '1px solid #ECEAF2' }}>
+          <div className="rise" style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '10px 12px', borderRadius: 16, background: '#FFFAEF', border: '1px solid #EADFC8' }}>
             <Avatar person={partner} size={28} />
             {plan.sidequest_ok
               ? <><span style={{ flex: 1, fontSize: 13, fontWeight: 700 }}>You’re both in for {sq.name.toLowerCase()}</span>
                   <button className="btn dark sm" style={{ flex: 'none', padding: '0 14px' }} onClick={unlock}>Unlock quests · free</button></>
               : v.sqMine
-                ? <span style={{ flex: 1, fontSize: 13, fontWeight: 700, color: '#6F6A80' }}>Waiting for {partner.name} to say yes…</span>
+                ? <span style={{ flex: 1, fontSize: 13, fontWeight: 700, color: '#7A5E54' }}>Waiting for {partner.name} to say yes…</span>
                 : <><span style={{ flex: 1, fontSize: 13, fontWeight: 700 }}>{partner.name} wants to add this</span>
-                    <button className="pill" style={{ background: '#24203A', color: '#fff' }} onClick={() => agree(true)}>I’m in</button>
-                    <button className="pill" style={{ background: '#F5F5F7' }} onClick={() => agree(false)}>Not tonight</button></>}
+                    <button className="pill" style={{ background: '#3B1F1B', color: '#FFFAEF' }} onClick={() => agree(true)}>I’m in</button>
+                    <button className="pill" style={{ background: '#F5EAD2' }} onClick={() => agree(false)}>Not tonight</button></>}
           </div>
         )}
         {locked && <span className="sys" style={{ alignSelf: 'stretch', justifyContent: 'center', borderRadius: 14, padding: 10 }}><Icon name="check" size={13} width={2.4} />{sq.name} added · quests start on the date</span>}

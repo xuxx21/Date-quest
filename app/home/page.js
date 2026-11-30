@@ -6,6 +6,7 @@ import { fmtHour } from '@/lib/match';
 import { loadPlanView, summarizeInterests, dayLabel } from '@/lib/plan';
 import { regionOf } from '@/data/catalog';
 import { Icon, Avatar, TabBar, useMe, DemoBanner } from '@/components/ui';
+import { HolidayPanel } from '@/components/Doodles';
 
 export default function Home() {
   const { loading, user, profile } = useMe();
@@ -39,13 +40,14 @@ export default function Home() {
         </div>
 
         <div className="body" style={{ gap: 14, paddingBottom: 18 }}>
+          <HolidayPanel height={150} kinds={['tree', 'skate', 'gift', 'ornament', 'cocoa']} />
           <div className="card bold rise" style={{ position: 'relative', padding: '20px 16px 16px', display: 'flex', flexDirection: 'column', gap: 12, marginTop: 6 }}>
-            <span className="sticker" style={regionOf(profile.region).holiday ? { background: '#FFE1DC' } : {}}>{regionOf(profile.region).holiday ? '🎄 HOLIDAY SEASON' : 'THIS WEEKEND'}</span>
+            <span className="sticker" style={regionOf(profile.region).holiday ? { background: '#FFE3EA' } : {}}>{regionOf(profile.region).holiday ? '🎄 HOLIDAY SEASON' : 'THIS WEEKEND'}</span>
             <span style={{ fontSize: 18, fontWeight: 800 }}>Your date vibe</span>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 8, fontSize: 13 }}>
-              <Row tile="#DCEEFF" icon="clock">{window_}</Row>
-              <Row tile="#FFE1DC" icon="pin">{regionOf(profile.region).holiday ? '🎄 ' : ''}{regionOf(profile.region).short} (drawn)</Row>
-              <Row tile="#FFEFA8" icon="target">{summarizeInterests(profile.interests)}</Row>
+              <Row tile="#DCEEFB" icon="clock">{window_}</Row>
+              <Row tile="#FFE3EA" icon="pin">{regionOf(profile.region).holiday ? '🎄 ' : ''}{regionOf(profile.region).short} (drawn)</Row>
+              <Row tile="#FFF0B8" icon="target">{summarizeInterests(profile.interests)}</Row>
             </div>
             <div style={{ display: 'grid', gridTemplateColumns: '96px 1fr', gap: 8 }}>
               <Link href="/onboarding/when" className="btn ghost" style={{ height: 48, fontSize: 14 }}>Edit</Link>
@@ -54,8 +56,8 @@ export default function Home() {
           </div>
 
           {partner && (
-            <div className="card bold rise" style={{ position: 'relative', padding: '20px 14px 14px', display: 'flex', alignItems: 'center', gap: 12, marginTop: 6, background: 'linear-gradient(135deg, #FFF1F6, #F3EEFF)' }}>
-              <span className="sticker" style={{ background: '#FFE1DC' }}>♥ COUPLE / FRIEND MODE</span>
+            <div className="card bold rise" style={{ position: 'relative', padding: '20px 14px 14px', display: 'flex', alignItems: 'center', gap: 12, marginTop: 6, background: '#FFE3EA' }}>
+              <span className="sticker" style={{ background: '#FFE3EA' }}>♥ COUPLE / FRIEND MODE</span>
               <span style={{ display: 'flex' }}><Avatar person={user} size={40} /><span style={{ marginLeft: -10 }}><Avatar person={partner} size={40} /></span></span>
               <div style={{ flex: 1, display: 'flex', flexDirection: 'column' }}>
                 <span style={{ fontSize: 15, fontWeight: 800 }}>You + {partner.name}</span>
@@ -71,7 +73,7 @@ export default function Home() {
                 <Link key={v.plan.id} href={v.plan.status === 'booked' ? `/chat/${v.plan.id}` : `/plan/${v.plan.id}`} className="card rise" style={{ padding: '12px 14px', display: 'flex', gap: 12, alignItems: 'center' }}>
                   <Avatar person={v.partner} size={44} />
                   <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 2 }}>
-                    <span className="label" style={{ color: v.plan.status === 'booked' ? '#E2483D' : '#6B4DE0' }}>{v.plan.status === 'booked' ? 'Upcoming' : v.iAmA ? 'Planning' : 'New match for you'}</span>
+                    <span className="label" style={{ color: v.plan.status === 'booked' ? '#D93A2B' : '#2E8B3E' }}>{v.plan.status === 'booked' ? 'Upcoming' : v.iAmA ? 'Planning' : 'New match for you'}</span>
                     <span style={{ fontSize: 15, fontWeight: 800 }}>{v.partner?.name} · {v.when}</span>
                     <span className="sub" style={{ fontSize: 12 }}>{v.core.name} · {v.plan.status === 'booked' ? 'booked' : 'not booked yet'}</span>
                   </div>
@@ -83,7 +85,7 @@ export default function Home() {
 
           <span style={{ fontSize: 13, fontWeight: 800, marginTop: 4 }}>How it works</span>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 8 }}>
-            {[['heart', '#FFE1DC', '1 · Set a date', 'Match + best-fit plan, then chat'], ['star', '#E9E1FF', '2 · On a date', 'Sidequests + live games'], ['user', '#DDF5E6', '3 · Me', 'Journal, rewards, privacy']].map(([ic, bg, t, d]) => (
+            {[['heart', '#FFE3EA', '1 · Set a date', 'Match + best-fit plan, then chat'], ['star', '#DCEEFB', '2 · On a date', 'Sidequests + live games'], ['user', '#DFF2D8', '3 · Me', 'Journal, rewards, privacy']].map(([ic, bg, t, d]) => (
               <div key={t} className="card" style={{ padding: 10, display: 'flex', flexDirection: 'column', gap: 6, borderRadius: 16 }}>
                 <span className="tile" style={{ background: bg, width: 28, height: 28, borderRadius: 8 }}><Icon name={ic} size={13} /></span>
                 <span style={{ fontSize: 12, fontWeight: 800 }}>{t}</span>

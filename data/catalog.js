@@ -5,7 +5,7 @@ import { HOLIDAY_CORES, HOLIDAY_ADDONS } from './holiday';
 // Venue names are fictional placeholders and perks are concept perks, not real partnerships.
 
 export const INTEREST_GROUPS = [
-  { id: 'food', label: 'Food', tile: '#FFE1DC', items: [
+  { id: 'food', label: 'Food', tile: '#FFE3EA', items: [
     { id: 'hole-in-the-wall', label: 'Hole-in-the-wall eats' },
     { id: 'dessert', label: 'Dessert runs' },
     { id: 'food-markets', label: 'Food markets' },
@@ -13,7 +13,7 @@ export const INTEREST_GROUPS = [
     { id: 'brunch', label: 'Long brunches' },
     { id: 'cooking-class', label: 'Cooking classes' },
   ]},
-  { id: 'music', label: 'Music', tile: '#DCEEFF', items: [
+  { id: 'music', label: 'Music', tile: '#DCEEFB', items: [
     { id: 'live-gigs', label: 'Live gigs' },
     { id: 'jazz', label: 'Jazz bars' },
     { id: 'karaoke', label: 'Karaoke' },
@@ -21,7 +21,7 @@ export const INTEREST_GROUPS = [
     { id: 'dj-sets', label: 'DJ sets' },
     { id: 'open-mic', label: 'Open mics' },
   ]},
-  { id: 'art', label: 'Art', tile: '#DDF5E6', items: [
+  { id: 'art', label: 'Art', tile: '#DFF2D8', items: [
     { id: 'galleries', label: 'Galleries' },
     { id: 'indie-films', label: 'Indie films' },
     { id: 'street-art', label: 'Street-art walks' },
@@ -29,7 +29,7 @@ export const INTEREST_GROUPS = [
     { id: 'photo-walks', label: 'Photo walks' },
     { id: 'bookstores', label: 'Bookstores' },
   ]},
-  { id: 'drinks', label: 'Drinks', tile: '#FFEFA8', items: [
+  { id: 'drinks', label: 'Drinks', tile: '#FFF0B8', items: [
     { id: 'hidden-bars', label: 'Hidden bars' },
     { id: 'natural-wine', label: 'Natural wine' },
     { id: 'coffee', label: 'Coffee crawls' },
@@ -37,7 +37,7 @@ export const INTEREST_GROUPS = [
     { id: 'craft-beer', label: 'Craft beer' },
     { id: 'tea', label: 'Tea houses' },
   ]},
-  { id: 'games', label: 'Games', tile: '#E9E1FF', items: [
+  { id: 'games', label: 'Games', tile: '#DCEEFB', items: [
     { id: 'board-games', label: 'Board-game cafés' },
     { id: 'arcades', label: 'Arcades' },
     { id: 'pottery', label: 'Pottery & crafts' },
@@ -45,13 +45,13 @@ export const INTEREST_GROUPS = [
     { id: 'escape-rooms', label: 'Escape rooms' },
     { id: 'bowling', label: 'Bowling' },
   ]},
-  { id: 'shows', label: 'Shows', tile: '#FFE1DC', items: [
+  { id: 'shows', label: 'Shows', tile: '#FFE3EA', items: [
     { id: 'comedy', label: 'Stand-up comedy' },
     { id: 'improv', label: 'Improv' },
     { id: 'theater', label: 'Small theater' },
     { id: 'drag', label: 'Drag shows' },
   ]},
-  { id: 'active', label: 'Active', tile: '#DDF5E6', items: [
+  { id: 'active', label: 'Active', tile: '#DFF2D8', items: [
     { id: 'climbing', label: 'Climbing' },
     { id: 'park-walks', label: 'Park walks' },
     { id: 'bike-rides', label: 'Bike rides' },
@@ -59,7 +59,7 @@ export const INTEREST_GROUPS = [
     { id: 'kayaking', label: 'Kayaking' },
     { id: 'skating', label: 'Skating' },
   ]},
-  { id: 'wander', label: 'Wander', tile: '#FFEFA8', items: [
+  { id: 'wander', label: 'Wander', tile: '#FFF0B8', items: [
     { id: 'thrift', label: 'Thrift & vintage' },
     { id: 'flea-markets', label: 'Flea markets' },
     { id: 'picnics', label: 'Picnics' },
@@ -123,21 +123,21 @@ const BASE_CORES = [
 // quest cards for that place (data/quests.js); finishing all of them unlocks the venue's reward.
 // Venue names are fictional placeholders; rewards are concept perks, not real partnerships.
 const BASE_ADDONS = [
-  { id: 'dumplings', name: 'Dumpling tasting for two', label: 'PARTNER DEAL', tags: ['hole-in-the-wall', 'ramen'], x: 170, y: 110, ticket: 18, until: 'til 1 am', tile: '#FFE1DC',
+  { id: 'dumplings', name: 'Dumpling tasting for two', label: 'PARTNER DEAL', tags: ['hole-in-the-wall', 'ramen'], x: 170, y: 110, ticket: 18, until: 'til 1 am', tile: '#FFE3EA',
     reward: 'An extra plate of dumplings', perk: '$2 back' },
-  { id: 'rooftop-vinyl', name: 'Rooftop vinyl session', label: 'HOST DJ', tags: ['records', 'live-gigs', 'rooftops', 'dj-sets'], x: 160, y: 180, ticket: 24, until: 'starts 8:00', tile: '#E9E1FF',
+  { id: 'rooftop-vinyl', name: 'Rooftop vinyl session', label: 'HOST DJ', tags: ['records', 'live-gigs', 'rooftops', 'dj-sets'], x: 160, y: 180, ticket: 24, until: 'starts 8:00', tile: '#DCEEFB',
     reward: 'The DJ plays your song', perk: '$3 back' },
-  { id: 'pier-photo', name: 'Pier photo hunt', label: 'OUTDOORS', tags: ['park-walks', 'photo-walks', 'sunsets'], x: 84, y: 100, ticket: 12, until: 'until sunset', tile: '#FFEFA8',
+  { id: 'pier-photo', name: 'Pier photo hunt', label: 'OUTDOORS', tags: ['park-walks', 'photo-walks', 'sunsets'], x: 84, y: 100, ticket: 12, until: 'until sunset', tile: '#FFF0B8',
     reward: 'A printed photo strip of you two', perk: 'Prints included' },
-  { id: 'dessert-bar', name: 'Tiny dessert bar flight', label: 'SWEET', tags: ['dessert', 'coffee', 'tea'], x: 188, y: 150, ticket: 16, until: 'til 11 pm', tile: '#DDF5E6',
+  { id: 'dessert-bar', name: 'Tiny dessert bar flight', label: 'SWEET', tags: ['dessert', 'coffee', 'tea'], x: 188, y: 150, ticket: 16, until: 'til 11 pm', tile: '#DFF2D8',
     reward: 'A free dessert to share', perk: '10% back' },
-  { id: 'wine-counter', name: 'Natural-wine blind tasting', label: 'GUESS THE GLASS', tags: ['natural-wine', 'hidden-bars'], x: 214, y: 200, ticket: 28, until: 'til midnight', tile: '#E9E1FF',
+  { id: 'wine-counter', name: 'Natural-wine blind tasting', label: 'GUESS THE GLASS', tags: ['natural-wine', 'hidden-bars'], x: 214, y: 200, ticket: 28, until: 'til midnight', tile: '#DCEEFB',
     reward: 'A free glass each', perk: '$3 back' },
-  { id: 'pinball', name: 'Pinball duel', label: 'HANDS-ON', tags: ['arcades', 'board-games', 'craft-beer'], x: 238, y: 92, ticket: 14, until: 'til 2 am', tile: '#DCEEFF',
+  { id: 'pinball', name: 'Pinball duel', label: 'HANDS-ON', tags: ['arcades', 'board-games', 'craft-beer'], x: 238, y: 92, ticket: 14, until: 'til 2 am', tile: '#DCEEFB',
     reward: '10 free plays next time', perk: '$1 back' },
-  { id: 'bookshop', name: 'Late bookshop swap', label: 'QUIET', tags: ['bookstores', 'coffee'], x: 128, y: 104, ticket: 14, until: 'til 10 pm', tile: '#DDF5E6',
+  { id: 'bookshop', name: 'Late bookshop swap', label: 'QUIET', tags: ['bookstores', 'coffee'], x: 128, y: 104, ticket: 14, until: 'til 10 pm', tile: '#DFF2D8',
     reward: '20% off a book for each other', perk: 'Tote bag' },
-  { id: 'night-market', name: 'Night-market stamp crawl', label: 'FOOD', tags: ['food-markets', 'hole-in-the-wall', 'flea-markets'], x: 100, y: 196, ticket: 20, until: 'Sat–Sun', tile: '#FFE1DC',
+  { id: 'night-market', name: 'Night-market stamp crawl', label: 'FOOD', tags: ['food-markets', 'hole-in-the-wall', 'flea-markets'], x: 100, y: 196, ticket: 20, until: 'Sat–Sun', tile: '#FFE3EA',
     reward: 'A free dish at the last stall', perk: '$2 back' },
 ];
 
