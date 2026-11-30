@@ -19,25 +19,30 @@ Cornell Tech Product Studio prototype. Mobile web app: Next.js + Supabase.
 
 Pre-made profiles (Maya and others) answer on their own, so a single person can record the whole flow.
 
-## Run it
+## Where things live
+
+| Piece | Where | What it does |
+|---|---|---|
+| Code | GitHub `xuxx21/Date-quest` | Source of truth. Every push to `main` redeploys the site. |
+| Website | Vercel (once connected) | Hosts the app at a public URL you open on a phone. |
+| Database + login | Supabase project `date-quest` | Accounts (Google sign-in), profiles, plans, chat, live sync. |
+| Google sign-in | Google Cloud, project `decent-being-404801` | The "Continue with Google" client. |
+
+## Run it on your computer
 
 ```bash
 npm install
-npm run dev        # http://localhost:3000
+npm run dev        # open http://localhost:3000
 ```
 
-Without Supabase keys it runs in **demo mode**: data is saved in the browser and "Continue with Google" signs you in as Alex. Good for recording; two tabs in the same browser stay in sync.
+It connects to the real Supabase project out of the box (public config is in `.env`).
+To record without Google sign-in, create `.env.local` with `NEXT_PUBLIC_DEMO=1`: data stays in the browser and you sign in as "Alex".
 
-## Connect Supabase (real Google login + sync between phones)
+## Making changes
 
-1. supabase.com → New project. Copy **Project URL** and **anon key** (Project Settings → API) into `.env.local` (see `.env.example`).
-2. SQL Editor → paste `supabase/schema.sql` → Run.
-3. Google sign-in:
-   - Google Cloud Console → APIs & Services → Credentials → Create OAuth client ID → Web application.
-   - Authorized redirect URI: `https://<your-project>.supabase.co/auth/v1/callback`
-   - Paste the client ID + secret into Supabase → Authentication → Providers → Google.
-   - Supabase → Authentication → URL Configuration: add `http://localhost:3000` and your Vercel URL.
-4. Deploy: import the repo on vercel.com, add the two env vars, deploy.
+- **Content only** (venues, perks, profiles, interest tags): edit `data/catalog.js` right on github.com (pencil icon → Commit). The site redeploys in about a minute.
+- **Screens / styles**: change files in `app/` (one folder per screen) and `app/globals.css`, test with `npm run dev`, then push.
+- **Bigger changes**: work on a branch and open a pull request. Vercel gives every branch its own preview link, so the team can check it on a phone before merging to `main`.
 
 ## Edit content (no code)
 
