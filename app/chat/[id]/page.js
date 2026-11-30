@@ -4,7 +4,7 @@ import { useParams, useRouter } from 'next/navigation';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { getPlan, updatePlan, listMessages, sendMessage, subscribePlan, isSeed } from '@/lib/db';
 import { loadPlanView } from '@/lib/plan';
-import { ADDONS } from '@/data/catalog';
+import { CHAT_KINDS } from '@/lib/quest';
 import { Icon, Avatar, Back, useMe, DemoBanner } from '@/components/ui';
 
 const BOT_REPLIES = ['haha ok I like you already', 'I’ll be the one in the yellow jacket', 'deal. see you there ✨', 'perfect, can’t wait'];
@@ -31,9 +31,9 @@ export default function Chat() {
 
   if (loading || !v) return <div className="screen" />;
   const { core, partner, plan } = v;
-  const booked = plan.status === 'booked';
+  const booked = plan.status !== 'proposed';
+  const ended = plan.status === 'ended';
   const seed = isSeed(v.partnerId);
-  const myAddonNames = ADDONS.filter(a => v.myAddons.includes(a.id)).map(a => a.name.toLowerCase());
 
   const say = async (msg) => { await sendMessage(id, { sender: user.id, ...msg }); refresh(); };
 
@@ -54,7 +54,7 @@ export default function Chat() {
     await say({ kind, body: kind === 'treat' ? `You pick the first record, I've got the tickets.` : `Let's go halves on this one.` });
     botAnswer(async () => {
       await accept(kind, user.id);
-      await sendMessage(id, { sender: v.partnerId, body: myAddonNames.length ? `then ${myAddonNames[0]} ${kind === 'treat' ? 'are on me after' : 'after?'} 🥟` : 'can’t wait 🎶' });
+      await sendMessage(id, { sender: v.partnerId, body: v.sq ? `and ${v.sq.name.toLowerCase()} after? 👀` : 'can’t wait 🎶' });
     }, 2000);
   };
 
@@ -88,15 +88,17 @@ export default function Chat() {
       <div style={{ margin: '10px 12px 0', padding: '12px 14px', borderRadius: 18, background: booked ? '#24203A' : '#fff', color: booked ? '#fff' : '#24203A', border: booked ? 'none' : '1px solid #ECEAF2', display: 'flex', alignItems: 'center', gap: 10 }}>
         <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 2 }}>
           <span style={{ fontSize: 10, fontWeight: 800, letterSpacing: '.06em', color: booked ? '#FFC93C' : '#6B4DE0' }}>{v.when.toUpperCase()} · {core.venue.toUpperCase()}</span>
-          <span style={{ fontSize: 13, fontWeight: 700 }}>{booked ? 'Met up? Start the date to unlock quests' : 'Agree on who pays to book the core'}</span>
+          <span style={{ fontSize: 13, fontWeight: 700 }}>{ended ? 'Date ended · chat closed' : plan.status === 'live' ? 'Live now · quests in the On a date tab' : booked ? 'Met up? Start the date to unlock quests' : 'Agree on who pays to book the core'}</span>
         </div>
-        {booked
-          ? <button onClick={() => router.push('/on-a-date')} style={{ height: 34, padding: '0 14px', borderRadius: 999, background: '#fff', color: '#24203A', fontSize: 12, fontWeight: 800 }}>Start date</button>
+        {ended
+          ? <button onClick={() => router.push(`/journal/${id}`)} style={{ height: 34, padding: '0 14px', borderRadius: 999, background: '#fff', color: '#24203A', fontSize: 12, fontWeight: 800 }}>Journal</button>
+          : booked
+          ? <button onClick={() => router.push('/on-a-date')} style={{ height: 34, padding: '0 14px', borderRadius: 999, background: '#fff', color: '#24203A', fontSize: 12, fontWeight: 800 }}>{plan.status === 'live' ? 'Open' : 'Start date'}</button>
           : <Link href={`/plan/${id}`} style={{ height: 34, padding: '0 14px', borderRadius: 999, border: '1px solid #ECEAF2', fontSize: 12, fontWeight: 800, display: 'flex', alignItems: 'center' }}>See plan</Link>}
       </div>
 
       <div className="screen" style={{ padding: '12px 12px 8px', gap: 10 }}>
-        {msgs.map(m => {
+        {msgs.filter(m => CHAT_KINDS.includes(m.kind)).map(m => {
           const mine = m.sender === user.id;
           if (m.kind === 'system') return <span key={m.id} className="sys rise"><Icon name="check" size={13} width={2.4} />{m.body}</span>;
           if (m.kind === 'treat' || m.kind === 'split') {
@@ -133,12 +135,17 @@ export default function Chat() {
         <span ref={end} />
       </div>
 
+      {ended ? (
+        <div style={{ padding: '14px 16px 28px', background: '#fff', borderTop: '1px solid #ECEAF2', textAlign: 'center' }} className="sub">
+          Chat reopens only if you both say “see again”.
+        </div>
+      ) : (
       <div style={{ padding: '8px 12px 24px', background: '#fff', borderTop: '1px solid #ECEAF2', display: 'flex', flexDirection: 'column', gap: 8 }}>
         {!booked && (
           <div style={{ display: 'flex', gap: 6, overflowX: 'auto' }}>
             <button className="pill" style={{ background: '#FFE1DC', flex: 'none' }} onClick={() => invite('treat')}>I’m treating</button>
             <button className="pill" style={{ background: '#DCEEFF', flex: 'none' }} onClick={() => invite('split')}>Let’s split it</button>
-            <Link className="pill" style={{ background: '#FFEFA8', flex: 'none' }} href={`/plan/${id}`}>Suggest an add-on</Link>
+            <Link className="pill" style={{ background: '#FFEFA8', flex: 'none' }} href={`/plan/${id}`}>Add a sidequest</Link>
           </div>
         )}
         <div style={{ display: 'flex', gap: 8 }}>
@@ -147,6 +154,7 @@ export default function Chat() {
           <button onClick={send} aria-label="Send" style={{ width: 44, height: 44, borderRadius: 22, background: '#D9442F', display: 'flex', alignItems: 'center', justifyContent: 'center' }}><Icon name="send" color="#fff" width={2.2} /></button>
         </div>
       </div>
+      )}
     </>
   );
 }

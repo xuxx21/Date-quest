@@ -1,7 +1,10 @@
 'use client';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { signOut, DEMO } from '@/lib/db';
+import { useEffect, useState } from 'react';
+import { signOut, DEMO, listMyPlans, listMessages } from '@/lib/db';
+import { loadPlanView } from '@/lib/plan';
+import { questState } from '@/lib/quest';
 import { summarizeInterests } from '@/lib/plan';
 import { INTEREST_GROUPS } from '@/data/catalog';
 import { TabBar, Avatar, Icon, useMe, DemoBanner } from '@/components/ui';
@@ -12,6 +15,17 @@ const PAY = { treat: "I'll treat", split: 'Split it', either: "Either's fine" };
 export default function Me() {
   const router = useRouter();
   const { loading, user, profile } = useMe();
+  const [nights, setNights] = useState([]);
+  useEffect(() => {
+    if (!user) return;
+    (async () => {
+      const ended = (await listMyPlans(user.id)).filter(p => p.status === 'ended');
+      setNights(await Promise.all(ended.map(async p => {
+        const v = await loadPlanView(p, user.id);
+        return { v, qs: questState(p, await listMessages(p.id), user.id, v.partnerId) };
+      })));
+    })();
+  }, [user]);
   if (loading) return <><div className="screen" /><TabBar /></>;
   return (
     <>
@@ -36,12 +50,27 @@ export default function Me() {
             </div>
             <Link href="/onboarding/when" className="pill">Edit</Link>
           </div>
-          <div className="card" style={{ padding: 14, display: 'flex', alignItems: 'center', gap: 10, opacity: .6 }}>
-            <span className="tile" style={{ background: '#FFEFA8' }}><Icon name="star" size={15} /></span>
-            <div style={{ flex: 1, display: 'flex', flexDirection: 'column' }}>
-              <span style={{ fontSize: 14, fontWeight: 800 }}>Date journal</span>
-              <span className="sub" style={{ fontSize: 12 }}>Your quests and photos land here after each date</span>
-            </div>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 8 }}>
+            {[[nights.length, 'dates'], [nights.reduce((n, x) => n + x.qs.stamps, 0) + ' ★', 'stamps'], [nights.filter(x => x.qs.rewardUnlocked).length, 'rewards']].map(([n, l]) => (
+              <div key={l} className="card" style={{ padding: 12, borderRadius: 16, display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
+                <span style={{ fontSize: 20, fontWeight: 800 }}>{n}</span><span className="sub" style={{ fontSize: 11 }}>{l}</span>
+              </div>
+            ))}
+          </div>
+          <div className="card" style={{ padding: 14, display: 'flex', flexDirection: 'column', gap: 10 }}>
+            <span style={{ fontSize: 14, fontWeight: 800 }}>Date journal <span className="sub" style={{ fontSize: 11, fontWeight: 500 }}>· only you can see this</span></span>
+            {nights.length === 0 && <span className="sub" style={{ fontSize: 12 }}>Your quests and rewards land here after each date.</span>}
+            {nights.map(({ v, qs }) => (
+              <Link key={v.plan.id} href={`/journal/${v.plan.id}`} style={{ display: 'flex', gap: 10, alignItems: 'center', paddingTop: 8, borderTop: '1px solid #ECEAF2' }}>
+                <Avatar person={v.partner} size={36} />
+                <div style={{ flex: 1, display: 'flex', flexDirection: 'column' }}>
+                  <span style={{ fontSize: 14, fontWeight: 800 }}>{v.partner.name} · {v.when}</span>
+                  <span className="sub" style={{ fontSize: 12 }}>{v.core.short.replace(/^an? /, '')}{v.sq ? ' → ' + v.sq.name.toLowerCase() : ''}</span>
+                </div>
+                {qs.stamps > 0 && <span className="tag" style={{ background: '#FFC93C', fontSize: 10 }}>{qs.stamps} ★</span>}
+                {qs.rewardUnlocked && <span className="tag" style={{ background: '#DDF5E6', fontSize: 10 }}>🎁</span>}
+              </Link>
+            ))}
           </div>
           <button className="btn ghost" style={{ flex: 'none' }} onClick={async () => { await signOut(); router.replace('/login'); }}>
             {DEMO ? 'Reset demo' : 'Sign out'}

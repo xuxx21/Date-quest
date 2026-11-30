@@ -1,49 +1,208 @@
 'use client';
 import Link from 'next/link';
-import { useEffect, useState } from 'react';
-import { listMyPlans } from '@/lib/db';
+import { useRouter } from 'next/navigation';
+import { useCallback, useEffect, useState } from 'react';
+import { listMyPlans, listMessages, updatePlan, sendMessage, subscribePlan } from '@/lib/db';
 import { loadPlanView } from '@/lib/plan';
+import { questState } from '@/lib/quest';
+import { addonsFor } from '@/lib/match';
+import { rewardCode } from '@/lib/quest';
+import MapCanvas from '@/components/MapCanvas';
 import { TabBar, Avatar, Icon, useMe, DemoBanner } from '@/components/ui';
 
-// Tab 2 — placeholder for live quests. Shows the next booked date.
+const KIND_LABEL = { secret: 'SECRET ANSWER', pick: 'PICK ONE', dare: 'QUEST DROP' };
+
+// Tab 2 — the date itself. booked → Start → live view with quests → End → rate.
 export default function OnADate() {
-  const { loading, user } = useMe();
+  const router = useRouter();
+  const { loading, user, profile } = useMe();
   const [v, setV] = useState(undefined);
-  useEffect(() => {
-    if (!user) return;
-    listMyPlans(user.id).then(async ps => { const b = ps.find(p => p.status === 'booked'); setV(b ? await loadPlanView(b, user.id) : null); });
+  const [lastEnded, setLastEnded] = useState(null);
+  const [msgs, setMsgs] = useState([]);
+  const [peek, setPeek] = useState(0); // "Another idea" cycles the quest shown
+  const [now, setNow] = useState(Date.now());
+
+  const load = useCallback(async () => {
+    const ps = await listMyPlans(user.id);
+    const p = ps.find(x => x.status === 'live') ?? ps.find(x => x.status === 'booked');
+    setLastEnded(ps.find(x => x.status === 'ended') ?? null);
+    if (!p) return setV(null);
+    setV(await loadPlanView(p, user.id));
+    setMsgs(await listMessages(p.id));
   }, [user]);
+
+  useEffect(() => { if (user) load(); }, [user, load]);
+  useEffect(() => { if (v?.plan?.id) return subscribePlan(v.plan.id, load); }, [v?.plan?.id, load]);
+  useEffect(() => { const t = setInterval(() => setNow(Date.now()), 20000); return () => clearInterval(t); }, []);
+
   if (loading || v === undefined) return <><div className="screen" /><TabBar /></>;
 
-  return (
+  // ---------- nothing booked ----------
+  if (!v) return (
     <>
       <div className="screen">
         <DemoBanner />
         <div className="pad" style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
           <span className="brand">On a date</span>
-          <h1 className="h1">{v ? <>You and {v.partner.name}, <i>{v.when}</i></> : <>No date <i>yet</i>.</>}</h1>
-          <span className="sub">{v ? 'When you both tap Start, quests unlock at each stop.' : 'Book a core plan from Set a date and it shows up here.'}</span>
+          <h1 className="h1">No date <i>right now</i>.</h1>
+          <span className="sub">Book a core plan from Set a date and it shows up here. Quests unlock when you both start the date.</span>
         </div>
         <div className="body">
-          {v ? (
-            <div className="card bold" style={{ position: 'relative', padding: '22px 16px 16px', display: 'flex', flexDirection: 'column', gap: 12, marginTop: 6 }}>
-              <span className="sticker">TONIGHT'S QUEST</span>
-              <div style={{ display: 'flex', gap: 10, alignItems: 'center' }}>
-                <Avatar person={v.partner} size={44} />
-                <div style={{ display: 'flex', flexDirection: 'column' }}>
-                  <span style={{ fontSize: 16, fontWeight: 800 }}>{v.core.venue}</span>
-                  <span className="sub" style={{ fontSize: 12 }}>{v.when}–{v.endTime}</span>
-                </div>
+          <Link href="/home" className="btn primary" style={{ flex: 'none' }}>Set a date</Link>
+          {lastEnded && <Link href={`/journal/${lastEnded.id}`} className="btn ghost" style={{ flex: 'none' }}>See your last night, in quests</Link>}
+        </div>
+      </div>
+      <TabBar />
+    </>
+  );
+
+  const { plan, core, partner } = v;
+  const qs = questState(plan, msgs, user.id, v.partnerId);
+
+  const start = async () => {
+    await updatePlan(plan.id, { status: 'live', started_at: new Date().toISOString() });
+    await sendMessage(plan.id, { sender: 'system', kind: 'system', body: 'Date started · quests unlocked' });
+    load();
+  };
+
+  const startSidequest = async () => {
+    await sendMessage(plan.id, { sender: user.id, kind: 'sq_start', body: plan.sidequest });
+    load();
+  };
+
+  // ---------- booked, not started ----------
+  if (plan.status === 'booked') return (
+    <>
+      <div className="screen">
+        <DemoBanner />
+        <div className="pad" style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+          <span className="brand">On a date</span>
+          <h1 className="h1">You and {partner.name}, <i>{v.when}</i></h1>
+          <span className="sub">When you meet, tap Start.{v.sq && plan.sidequest_paid ? ` Your ${v.sq.name.toLowerCase()} quests unlock when you get there.` : ''}</span>
+        </div>
+        <div className="body">
+          <div className="card bold" style={{ position: 'relative', padding: '22px 16px 16px', display: 'flex', flexDirection: 'column', gap: 12, marginTop: 6 }}>
+            <span className="sticker">TONIGHT'S QUEST</span>
+            <div style={{ display: 'flex', gap: 10, alignItems: 'center' }}>
+              <Avatar person={partner} size={44} />
+              <div style={{ display: 'flex', flexDirection: 'column' }}>
+                <span style={{ fontSize: 16, fontWeight: 800 }}>{core.venue}</span>
+                <span className="sub" style={{ fontSize: 12 }}>{v.when}–{v.endTime}</span>
               </div>
-              {['Each pick one record for the other to guess why', 'Find the oldest sleeve in the room', 'Rate the room’s vibe out of 10 — reveal together'].map((q, i) => (
-                <div key={q} style={{ display: 'flex', gap: 10, alignItems: 'center', opacity: 0.55 }}>
-                  <span className="tile" style={{ width: 28, height: 28, background: '#E9E1FF' }}><Icon name="lock" size={13} /></span>
-                  <span style={{ fontSize: 13 }}>Quest {i + 1}: {q}</span>
-                </div>
-              ))}
-              <button className="btn primary" style={{ flex: 'none' }}>Start the date</button>
             </div>
-          ) : <Link href="/home" className="btn primary" style={{ flex: 'none' }}>Set a date</Link>}
+            {v.sq && plan.sidequest_paid ? (
+              <>
+                <span className="label" style={{ marginTop: 4 }}>Sidequest · {v.sq.name}</span>
+                {qs.quests.map((q, i) => (
+                  <div key={q.id} style={{ display: 'flex', gap: 10, alignItems: 'center', opacity: 0.6 }}>
+                    <span className="tile" style={{ width: 28, height: 28, background: '#E9E1FF' }}><Icon name="lock" size={13} /></span>
+                    <span style={{ fontSize: 13 }}><b>Quest {i + 1}</b> · {q.title}</span>
+                  </div>
+                ))}
+                <span className="sub" style={{ fontSize: 12 }}>🎁 Finish all {qs.quests.length} → {v.sq.reward.toLowerCase()}</span>
+              </>
+            ) : (
+              <Link href={`/plan/${plan.id}`} style={{ display: 'flex', gap: 10, alignItems: 'center', padding: 10, borderRadius: 14, background: '#F5F5F7' }}>
+                <span className="tile" style={{ width: 30, height: 30, background: '#FFEFA8' }}><Icon name="plus" size={14} /></span>
+                <span style={{ flex: 1, fontSize: 13 }}><b>No sidequest yet.</b> Add one to get quest games and a reward.</span>
+              </Link>
+            )}
+            <button className="btn primary" style={{ flex: 'none' }} onClick={start}><Icon name="bolt" color="#fff" />We met · start the date</button>
+          </div>
+        </div>
+      </div>
+      <TabBar />
+    </>
+  );
+
+  // ---------- live ----------
+  const startedAt = plan.started_at ? new Date(plan.started_at).getTime() : now;
+  const left = Math.round(core.mins - (now - startedAt) / 60000);
+  const undone = qs.quests.filter(q => !qs.done.has(q.id));
+  const shown = undone.length ? undone[peek % undone.length] : null;
+  const shownNo = shown ? qs.quests.indexOf(shown) + 1 : 0;
+  const addons = addonsFor(core, profile.area);
+  const chosen = v.sq ? [v.sq] : [];
+  const clock = new Date(now).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+
+  return (
+    <>
+      <div className="screen" style={{ position: 'relative' }}>
+        <DemoBanner />
+        <div style={{ position: 'relative' }}>
+          <MapCanvas area={profile.area} height={300} showChrome={false}
+            route={[core, ...chosen]}
+            markers={[{ ...core, core: true }, ...addons.map(a => ({ x: a.x, y: a.y, on: chosen.includes(a) }))]} />
+          <div style={{ position: 'absolute', top: 52, left: 16, right: 16, display: 'flex', justifyContent: 'space-between' }}>
+            <span className="float" style={{ position: 'static', background: '#24203A', color: '#fff', border: 'none', fontWeight: 800 }}>
+              <span style={{ width: 8, height: 8, borderRadius: 4, background: '#FF7A68' }} />LIVE · {clock}
+            </span>
+            <span className="float" style={{ position: 'static', fontWeight: 800 }}>★ {qs.stamps} stamp{qs.stamps === 1 ? '' : 's'}</span>
+          </div>
+        </div>
+
+        <div className="card" style={{ margin: '-26px 0 0', borderRadius: '26px 26px 0 0', padding: '14px 16px 18px', display: 'flex', flexDirection: 'column', gap: 12, flex: 1, position: 'relative' }}>
+          <span style={{ alignSelf: 'center', width: 40, height: 4, borderRadius: 2, background: '#E4E1EE' }} />
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+            <div style={{ display: 'flex', flexDirection: 'column' }}>
+              <span className="sub" style={{ fontSize: 12 }}>Core · {core.venue}</span>
+              <span style={{ fontSize: 18, fontWeight: 800 }}>{left > 0 ? `${left} min left` : 'Core done · stay if it clicks'}</span>
+            </div>
+            <button className="btn ghost sm" style={{ flex: 'none', padding: '0 14px', border: '1.5px solid #24203A' }} onClick={() => router.push(`/rate/${plan.id}`)}>End date</button>
+          </div>
+
+          {!(v.sq && plan.sidequest_paid) ? (
+            <Link href={`/plan/${plan.id}`} style={{ position: 'relative', borderRadius: 20, border: '1.5px solid #24203A', background: '#FFEFA8', padding: '22px 14px 14px', display: 'flex', flexDirection: 'column', gap: 8, marginTop: 6 }}>
+              <span className="sticker" style={{ background: '#fff' }}>GOING WELL? ADD A SIDEQUEST</span>
+              <span style={{ fontSize: 16, fontWeight: 800 }}>{addons[0]?.name} · ${addons[0]?.ticket} for two</span>
+              <span className="sub" style={{ fontSize: 12, color: '#4F4866' }}>{addons[0]?.walk} min away · comes with quest games · 🎁 {addons[0]?.reward.toLowerCase()}</span>
+            </Link>
+          ) : !qs.started ? (
+            <div style={{ position: 'relative', borderRadius: 20, border: '1.5px solid #24203A', background: '#E9E1FF', padding: '22px 14px 14px', display: 'flex', flexDirection: 'column', gap: 10, marginTop: 6 }}>
+              <span className="sticker" style={{ background: '#fff' }}>SIDEQUEST · TICKETS BOUGHT</span>
+              <span style={{ fontSize: 16, fontWeight: 800 }}>{v.sq.name}</span>
+              <span className="sub" style={{ fontSize: 12, color: '#4F4866' }}>{qs.quests.length} quest games inside · finish all → 🎁 {v.sq.reward.toLowerCase()}</span>
+              <button className="btn dark sm" style={{ flex: 'none', height: 44 }} onClick={startSidequest}><Icon name="pin" color="#fff" size={14} />We’re here · start sidequest</button>
+            </div>
+          ) : shown ? (
+            <div className="rise" key={shown.id} style={{ position: 'relative', borderRadius: 20, border: '1.5px solid #24203A', background: '#FFEFA8', padding: '22px 14px 14px', display: 'flex', flexDirection: 'column', gap: 12, marginTop: 6 }}>
+              <span className="sticker" style={{ background: '#fff' }}>QUEST {shownNo} OF {qs.quests.length} · {KIND_LABEL[shown.kind]}</span>
+              <span style={{ fontSize: 17, fontWeight: 800, lineHeight: 1.25 }}>{shown.prompt}</span>
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
+                <Link href={`/quest/${plan.id}?q=${shown.id}`} className="btn dark sm" style={{ height: 44 }}><Icon name="star" color="#fff" size={14} />Play · +1 stamp</Link>
+                <button className="btn ghost sm" style={{ height: 44 }} onClick={() => setPeek(p => p + 1)} disabled={undone.length < 2}>Another one</button>
+              </div>
+            </div>
+          ) : qs.rewardUnlocked ? (
+            <div className="ticket rise" style={{ gridTemplateColumns: '1fr 96px', background: 'linear-gradient(135deg, #DDF5E6, #FFEFA8)', marginTop: 6 }}>
+              <span className="sticker" style={{ left: 12 }}>REWARD UNLOCKED · ★ {qs.stamps}</span>
+              <div style={{ padding: '20px 14px 14px', display: 'flex', flexDirection: 'column', gap: 2 }}>
+                <span style={{ fontSize: 15, fontWeight: 800 }}>🎁 {v.sq.reward}</span>
+                <span className="sub" style={{ fontSize: 12 }}>Show this code at {v.sq.name}</span>
+              </div>
+              <div className="stub"><b style={{ fontSize: 15 }}>{rewardCode(plan.id)}</b></div>
+            </div>
+          ) : (
+            <div style={{ borderRadius: 20, background: '#F5F5F7', padding: 16, display: 'flex', flexDirection: 'column', gap: 4 }}>
+              <span style={{ fontSize: 15, fontWeight: 800 }}>Quest pack done · ★ {qs.stamps}</span>
+              <span className="sub" style={{ fontSize: 12 }}>You skipped some, so the reward stayed locked this time.</span>
+            </div>
+          )}
+
+          {v.sq && plan.sidequest_paid && qs.started && !qs.rewardUnlocked && shown && (
+            <span className="sub" style={{ fontSize: 12, textAlign: 'center' }}>
+              {qs.toReward} more stamp{qs.toReward === 1 ? '' : 's'} unlock{qs.toReward === 1 ? 's' : ''} 🎁 {v.sq.reward.toLowerCase()}
+            </span>
+          )}
+
+          <Link href={`/plan/${plan.id}`} style={{ display: 'flex', alignItems: 'center', gap: 12, padding: 12, borderRadius: 18, background: '#F5F5F7' }}>
+            <span className="tile" style={{ background: '#FFE1DC' }}><Icon name="pin" size={15} /></span>
+            <div style={{ flex: 1, display: 'flex', flexDirection: 'column' }}>
+              <span style={{ fontSize: 14, fontWeight: 800 }}>{addons.length} sidequests nearby, from ${Math.min(...addons.map(a => a.ticket))}</span>
+              <span className="sub" style={{ fontSize: 12 }}>{addons[0] ? `${addons[0].name} ${addons[0].walk} min away · quests + rewards` : 'If it’s going well'}</span>
+            </div>
+            <span className="pill" style={{ background: '#D9442F', color: '#fff' }}>See all</span>
+          </Link>
         </div>
       </div>
       <TabBar />

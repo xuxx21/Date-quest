@@ -71,3 +71,26 @@ exception when duplicate_object then null; end $$;
 -- Let signed-in users reach these tables through the API (row-level security above still decides which rows).
 grant usage on schema public to authenticated;
 grant select, insert, update, delete on public.profiles, public.plans, public.messages to authenticated;
+
+-- ===== Quests (added later; safe to run again) =====
+alter table public.plans add column if not exists started_at timestamptz;
+alter table public.plans add column if not exists ended_at timestamptz;
+
+-- Private date ratings: only the person who wrote one can read it.
+create table if not exists public.ratings (
+  plan_id uuid not null references public.plans on delete cascade,
+  user_id uuid not null references auth.users on delete cascade default auth.uid(),
+  met text, safe text, again text, best text,
+  created_at timestamptz default now(),
+  primary key (plan_id, user_id)
+);
+alter table public.ratings enable row level security;
+drop policy if exists "ratings own" on public.ratings;
+create policy "ratings own" on public.ratings for all to authenticated using (user_id = auth.uid()) with check (user_id = auth.uid());
+grant select, insert, update, delete on public.ratings to authenticated;
+
+-- ===== Sidequests (paid add-on with a quest pack) =====
+alter table public.plans add column if not exists sidequest text;        -- ADDONS id
+alter table public.plans add column if not exists sidequest_by text;     -- who proposed it
+alter table public.plans add column if not exists sidequest_ok boolean default false;   -- the other person agreed
+alter table public.plans add column if not exists sidequest_paid boolean default false; -- tickets bought (test mode)

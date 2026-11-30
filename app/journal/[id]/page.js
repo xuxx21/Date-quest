@@ -1,0 +1,95 @@
+'use client';
+import Link from 'next/link';
+import { useParams } from 'next/navigation';
+import { useEffect, useState } from 'react';
+import { getPlan, listMessages } from '@/lib/db';
+import { loadPlanView, dayLabel } from '@/lib/plan';
+import { questState } from '@/lib/quest';
+import { rewardCode } from '@/lib/quest';
+import { Icon, Back, useMe, DemoBanner } from '@/components/ui';
+
+const TILES = ['#DCEEFF', '#FFEFA8', '#FFE1DC', '#E9E1FF'];
+const fmt = iso => iso ? new Date(iso).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) : null;
+
+// "Your night, in quests" — only you can see your journal.
+export default function Journal() {
+  const { id } = useParams();
+  const { loading, user } = useMe();
+  const [v, setV] = useState(null);
+  const [qs, setQs] = useState(null);
+
+  useEffect(() => {
+    if (!user) return;
+    (async () => {
+      const p = await getPlan(id);
+      const view = await loadPlanView(p, user.id);
+      setV(view);
+      setQs(questState(p, await listMessages(id), user.id, view.partnerId));
+    })();
+  }, [user, id]);
+  if (loading || !v || !qs) return <div className="screen" />;
+
+  const { plan, core, partner } = v;
+  const stops = [core.short.replace(/^an? /, ''), ...(v.sq ? [v.sq.name.toLowerCase()] : [])];
+  const played = qs.quests.filter(q => qs.completed.has(q.id));
+  const date = plan.started_at ? new Date(plan.started_at).toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric' }) : dayLabel(plan.day);
+  const time = plan.started_at ? `${fmt(plan.started_at)}${plan.ended_at ? '–' + fmt(plan.ended_at) : ''}` : v.when;
+
+  return (
+    <>
+      <div className="screen">
+        <DemoBanner />
+        <div className="pad" style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+          <div className="topbar">
+            <Back href="/me" />
+            <span className="tag" style={{ background: '#FFC93C', transform: 'rotate(2deg)' }}>{played.length} OF {qs.quests.length} QUESTS · {qs.stamps} ★</span>
+          </div>
+          <h1 className="h1">Your night, <i>in quests</i></h1>
+          <span className="sub">{date} · {time} · with {partner.name} · {stops.join(' → ')}</span>
+        </div>
+        <div className="body" style={{ paddingBottom: 16 }}>
+          {played.length === 0 && <div className="card" style={{ padding: 16 }}><span className="sub">{v.sq ? 'No quests played this time.' : 'No sidequest this time. Add one to your next plan to get quest games and a reward.'}</span></div>}
+          {qs.rewardUnlocked && (
+            <div className="ticket" style={{ gridTemplateColumns: '1fr 96px', background: 'linear-gradient(135deg, #DDF5E6, #FFEFA8)', marginTop: 6 }}>
+              <span className="sticker" style={{ left: 12 }}>REWARD UNLOCKED</span>
+              <div style={{ padding: '20px 14px 14px', display: 'flex', flexDirection: 'column', gap: 2 }}>
+                <span style={{ fontSize: 15, fontWeight: 800 }}>🎁 {v.sq.reward}</span>
+                <span className="sub" style={{ fontSize: 12 }}>at {v.sq.name} · show this code</span>
+              </div>
+              <div className="stub"><b style={{ fontSize: 15 }}>{rewardCode(plan.id)}</b></div>
+            </div>
+          )}
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12, padding: '4px 2px' }}>
+            {played.map((q, i) => {
+              const ans = qs.answers[q.id] || {};
+              return (
+                <div key={q.id} className="rise" style={{ background: '#fff', padding: 8, paddingBottom: 12, borderRadius: 6, boxShadow: '0 2px 10px rgba(36,32,58,.10)', border: '1px solid #ECEAF2', transform: `rotate(${i % 2 ? 2 : -2}deg)`, display: 'flex', flexDirection: 'column', gap: 8, animationDelay: `${i * 0.08}s` }}>
+                  <div style={{ height: 96, borderRadius: 3, background: TILES[i % 4], backgroundImage: 'radial-gradient(rgba(36,32,58,.12) 1px, transparent 1.3px)', backgroundSize: '10px 10px', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 8, textAlign: 'center' }}>
+                    {q.kind === 'dare'
+                      ? <Icon name="check" size={26} width={2.4} />
+                      : <span style={{ fontSize: 13, fontWeight: 700, lineHeight: 1.3 }}>{ans[user.id] ?? '—'}<br /><span style={{ opacity: .5 }}>&amp;</span><br />{ans[v.partnerId] ?? '—'}</span>}
+                  </div>
+                  <span style={{ fontSize: 12, fontWeight: 700, padding: '0 4px' }}>{q.title}</span>
+                </div>
+              );
+            })}
+          </div>
+          {played.filter(q => q.kind !== 'dare').slice(0, 1).map(q => {
+            const ans = qs.answers[q.id] || {};
+            return (
+              <div key={q.id} className="card bold" style={{ padding: 14, display: 'flex', flexDirection: 'column', gap: 6 }}>
+                <span className="label" style={{ color: '#6B4DE0' }}>Revealed · {q.title}</span>
+                <span style={{ fontSize: 13 }}><b>You for {partner.name}:</b> {ans[user.id]}</span>
+                <span style={{ fontSize: 13 }}><b>{partner.name} for you:</b> {ans[v.partnerId]}</span>
+              </div>
+            );
+          })}
+          <span className="sub" style={{ fontSize: 11, display: 'flex', alignItems: 'center', gap: 6, justifyContent: 'center' }}><Icon name="lock" size={11} />Only you can see your journal</span>
+        </div>
+      </div>
+      <div className="bottom">
+        <Link href="/me" className="btn primary">Back to Me</Link>
+      </div>
+    </>
+  );
+}
