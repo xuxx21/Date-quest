@@ -207,10 +207,13 @@ export const CORES = [...BASE_CORES.map(c => ({ region: 'brooklyn', ...c })), ..
 export const ADDONS = [...BASE_ADDONS.map(a => ({ region: 'brooklyn', ...a })), ...HOLIDAY_ADDONS];
 
 // Where a date can happen. Each region has its own stylized map in components/MapCanvas.
+// metersPerUnit converts map distance to minutes; citywide trips are by subway.
 export const REGIONS = {
-  brooklyn: { id: 'brooklyn', label: 'North Brooklyn', short: 'Greenpoint + Williamsburg' },
-  midtown: { id: 'midtown', label: 'Midtown · holiday', short: 'Midtown holiday route', holiday: true,
+  brooklyn: { id: 'brooklyn', label: 'North Brooklyn', short: 'Greenpoint + Williamsburg', metersPerUnit: 15 },
+  midtown: { id: 'midtown', label: 'Midtown', short: 'Midtown holiday route', holiday: true, metersPerUnit: 7,
     area: [[64, 34], [302, 34], [302, 234], [64, 234]] },
+  citywide: { id: 'citywide', label: 'All NYC', short: 'Holiday lights across NYC', holiday: true, metersPerUnit: 90, transit: true,
+    area: [[20, 30], [340, 30], [340, 234], [20, 234]] },
 };
 
 // The drawn area the user starts with (traced from the mockup).

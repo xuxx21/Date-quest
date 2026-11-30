@@ -56,7 +56,7 @@ Venue names are fictional placeholders and perks are concept perks, not real par
 
 ## Holiday routes
 
-Pick **🎄 Midtown · holiday** in *Where & when* to get the holiday map: the Rockefeller tree rink, Bryant Park Winter Village, the Fifth Ave windows + Saks light show, Wollman, Grand Central's train show and the Union Square market, plus holiday sidequests with their own quest packs. Brooklyn also has holiday sidequests. Content lives in `data/holiday.js`; dates and sources are in [`docs/holiday-routes.md`](docs/holiday-routes.md).
+In *Where & when*, pick **🎄 Midtown** (Rockefeller rink + tree, Top of the Rock, Bryant Park, Fifth Ave windows, Wollman, Grand Central, Union Square) or **🎄 All NYC** (Lightscape, NYBG train show, Dyker Heights, Roebling Rink). North Brooklyn also has holiday sidequests. Quest packs are free for a limited time; events with official tickets link out and give a free cookie (handed out by the team). Content lives in `data/holiday.js`; dates and sources are in [`docs/holiday-routes.md`](docs/holiday-routes.md).
 
 ## Data model
 

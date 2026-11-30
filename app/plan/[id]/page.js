@@ -2,22 +2,24 @@
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { useCallback, useEffect, useState } from 'react';
-import { getPlan, updatePlan, sendMessage, subscribePlan, isSeed } from '@/lib/db';
+import { getPlan, updatePlan, sendMessage, subscribePlan, isSeed, listMessages } from '@/lib/db';
 import { addonsFor, fmtTime } from '@/lib/match';
 import { loadPlanView, corePrice } from '@/lib/plan';
 import { questsFor } from '@/data/quests';
 import MapCanvas from '@/components/MapCanvas';
+import TicketBonus from '@/components/TicketBonus';
+import { questState } from '@/lib/quest';
 import { Icon, Avatar, Back, useMe, DemoBanner } from '@/components/ui';
 
 export default function Plan() {
   const { id } = useParams();
   const { loading, user, profile } = useMe();
   const [v, setV] = useState(null);
-  const [checkout, setCheckout] = useState(false);
+  const [msgs, setMsgs] = useState([]);
 
   const refresh = useCallback(async () => {
     const p = await getPlan(id);
-    if (p && user) setV(await loadPlanView(p, user.id));
+    if (p && user) { setV(await loadPlanView(p, user.id)); setMsgs(await listMessages(id)); }
   }, [id, user]);
   useEffect(() => { if (user) { refresh(); return subscribePlan(id, refresh); } }, [user, id, refresh]);
 
@@ -48,12 +50,14 @@ export default function Plan() {
     await updatePlan(id, yes ? { sidequest_ok: true } : { sidequest: null, sidequest_by: null, sidequest_ok: false });
     refresh();
   };
-  const pay = async () => {
+  // Quest packs are free for a limited time: agreeing unlocks them.
+  const unlock = async () => {
     await updatePlan(id, { sidequest_paid: true });
-    await sendMessage(id, { sender: 'system', kind: 'system', body: `Sidequest booked · ${sq.name} · quest pack unlocked` });
-    setCheckout(false);
+    await sendMessage(id, { sender: 'system', kind: 'system', body: `Sidequest added · ${sq.name} · quest pack unlocked` });
     refresh();
   };
+  const bonuses = questState(plan, msgs, user.id, v.partnerId).bonuses;
+  const claimed = item => !!bonuses[item?.id]?.[user.id];
 
   return (
     <>
@@ -89,13 +93,16 @@ export default function Plan() {
             <div className="stub"><b style={{ fontSize: corePrice(core).length > 4 ? 14 : 22 }}>{corePrice(core)}</b><span className="label" style={{ color: '#24203A', fontSize: 10 }}>{core.price ? 'Admit 2' : 'for two'}</span></div>
           </div>
 
+          <span className="sub" style={{ fontSize: 12, lineHeight: 1.4 }}>{core.blurb}{core.priceNote ? ` (${core.priceNote}.)` : ''}</span>
+          {core.holiday && <span style={{ fontSize: 12, fontWeight: 700, color: '#E2483D', marginTop: -6 }}>🎄 {core.season}</span>}
+          <TicketBonus item={core} planId={id} userId={user.id} claimed={claimed(core)} onChange={refresh} />
           <div style={{ display: 'flex', alignItems: 'center', gap: 8, margin: '4px 0 0' }}>
             <span style={{ flex: 1, borderTop: '1px dashed #C9C5D6' }} />
             <span style={{ fontSize: 12, fontWeight: 700, color: '#6F6A80' }}>If it's going well · add a sidequest</span>
             <span style={{ flex: 1, borderTop: '1px dashed #C9C5D6' }} />
           </div>
           <span className="sub" style={{ fontSize: 12, lineHeight: 1.4, textAlign: 'center' }}>
-            Each ticket comes with a pack of quest games. Finish them all to unlock the venue’s reward. Booked only if you both say yes.
+            Each sidequest comes with a pack of quest games — <b style={{ color: '#E2483D' }}>free for a limited time</b>. Finish them all to unlock a reward. Added only if you both say yes.
           </span>
 
           {sideqs.map((a, i) => {
@@ -108,18 +115,18 @@ export default function Plan() {
                   <span className="tile" style={{ background: a.tile }}><Icon name="star" size={15} /></span>
                   <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 2 }}>
                     <span style={{ fontSize: 15, fontWeight: 800 }}>{a.name}</span>
-                    <span className="sub" style={{ fontSize: 12 }}>{a.walk} min walk · {a.until}</span>
+                    <span className="sub" style={{ fontSize: 12 }}>{a.walkText} · {a.until}</span>
                   </div>
                   <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end' }}>
-                    <span style={{ fontSize: 17, fontWeight: 800 }}>${a.ticket}</span>
-                    <span className="label" style={{ fontSize: 9 }}>{a.free ? 'quest pack' : 'for two'}</span>
+                    <span style={{ fontSize: 15, fontWeight: 800, color: '#E2483D' }}>FREE</span>
+                    <span className="label" style={{ fontSize: 9 }}><s>$5</s> · limited</span>
                   </div>
                   <span style={{ width: 22, height: 22, borderRadius: 11, border: on ? '6px solid #E2483D' : '1.5px solid #C9C5D6', flex: 'none' }} />
                 </div>
                 <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
                   <span className="tag" style={{ background: '#E9E1FF', fontSize: 9.5, height: 22 }}>{n} QUEST GAMES</span>
                   <span className="tag" style={{ background: '#DDF5E6', fontSize: 9.5, height: 22 }}>🎁 {a.reward.toUpperCase()}</span>
-                  <span className="tag" style={{ background: '#fff', fontSize: 9.5, height: 22 }}>{a.perk.toUpperCase()}</span>
+                  <span className="tag" style={{ background: '#fff', fontSize: 9.5, height: 22 }}>{(a.free ? 'Event is free' : a.ticketUrl ? 'Tickets on official site' : a.venueCost ?? `~$${a.ticket} for two at venue`).toUpperCase()}</span>
                 </div>
                 {on && !v.sqMine && !plan.sidequest_ok && <span className="rise" style={{ fontSize: 12, fontWeight: 800, color: '#6B4DE0' }}>♥ {partner.name} picked this one</span>}
               </button>
@@ -134,7 +141,7 @@ export default function Plan() {
             <Avatar person={partner} size={28} />
             {plan.sidequest_ok
               ? <><span style={{ flex: 1, fontSize: 13, fontWeight: 700 }}>You’re both in for {sq.name.toLowerCase()}</span>
-                  <button className="btn dark sm" style={{ flex: 'none', padding: '0 14px' }} onClick={() => setCheckout(true)}>Buy · ${sq.ticket}</button></>
+                  <button className="btn dark sm" style={{ flex: 'none', padding: '0 14px' }} onClick={unlock}>Unlock quests · free</button></>
               : v.sqMine
                 ? <span style={{ flex: 1, fontSize: 13, fontWeight: 700, color: '#6F6A80' }}>Waiting for {partner.name} to say yes…</span>
                 : <><span style={{ flex: 1, fontSize: 13, fontWeight: 700 }}>{partner.name} wants to add this</span>
@@ -142,33 +149,13 @@ export default function Plan() {
                     <button className="pill" style={{ background: '#F5F5F7' }} onClick={() => agree(false)}>Not tonight</button></>}
           </div>
         )}
-        {locked && <span className="sys" style={{ alignSelf: 'stretch', justifyContent: 'center', borderRadius: 14, padding: 10 }}><Icon name="check" size={13} width={2.4} />{sq.name} booked · quests unlock on the date</span>}
+        {locked && <span className="sys" style={{ alignSelf: 'stretch', justifyContent: 'center', borderRadius: 14, padding: 10 }}><Icon name="check" size={13} width={2.4} />{sq.name} added · quests start on the date</span>}
+        {locked && <TicketBonus item={sq} planId={id} userId={user.id} claimed={claimed(sq)} onChange={refresh} />}
         <Link href={`/chat/${id}`} className="btn primary" style={{ flex: 'none' }}><Icon name="bolt" color="#fff" />Chat with {partner.name} · book core</Link>
       </div>
 
-      {checkout && (
-        <div onClick={() => setCheckout(false)} style={{ position: 'absolute', inset: 0, background: 'rgba(36,32,58,.35)', display: 'flex', alignItems: 'flex-end', zIndex: 20 }}>
-          <div onClick={e => e.stopPropagation()} className="rise" style={{ width: '100%', background: '#fff', borderRadius: '26px 26px 0 0', padding: '18px 18px 30px', display: 'flex', flexDirection: 'column', gap: 12 }}>
-            <span style={{ alignSelf: 'center', width: 40, height: 4, borderRadius: 2, background: '#E4E1EE' }} />
-            <span className="label" style={{ color: '#6B4DE0' }}>Sidequest tickets</span>
-            <span style={{ fontSize: 20, fontWeight: 800 }}>{sq.name}</span>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 6, fontSize: 13 }}>
-              <Line l={sq.free ? 'Quest pack for two (the event itself is free)' : 'Tickets for two'} r={`$${sq.ticket}`} />
-              <Line l={`${questsFor(sq.id).length} quest games`} r="Included" />
-              <Line l={`Finish them all → ${sq.reward.toLowerCase()}`} r="🎁" />
-              <Line l={sq.holiday ? 'At the venue' : 'Cash back after the date'} r={sq.perk} />
-            </div>
-            <span className="sub" style={{ fontSize: 11, display: 'flex', alignItems: 'center', gap: 6 }}><Icon name="lock" size={11} />Test mode — no real card is charged.</span>
-            <button className="btn primary" style={{ flex: 'none' }} onClick={pay}>Pay ${sq.ticket} · test mode</button>
-          </div>
-        </div>
-      )}
     </>
   );
-}
-
-function Line({ l, r }) {
-  return <div style={{ display: 'flex', justifyContent: 'space-between', paddingBottom: 6, borderBottom: '1px dashed #ECEAF2' }}><span>{l}</span><b>{r}</b></div>;
 }
 
 // Sidequests inside the drawn area, best fit for both people first.

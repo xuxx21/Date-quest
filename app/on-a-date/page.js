@@ -6,7 +6,7 @@ import { listMyPlans, listMessages, updatePlan, sendMessage, subscribePlan } fro
 import { loadPlanView } from '@/lib/plan';
 import { questState } from '@/lib/quest';
 import { addonsFor } from '@/lib/match';
-import { rewardCode } from '@/lib/quest';
+import { rewardCode, cookieCode } from '@/lib/quest';
 import MapCanvas from '@/components/MapCanvas';
 import { TabBar, Avatar, Icon, useMe, DemoBanner } from '@/components/ui';
 
@@ -154,12 +154,12 @@ export default function OnADate() {
           {!(v.sq && plan.sidequest_paid) ? (!addons[0] ? null :
             <Link href={`/plan/${plan.id}`} style={{ position: 'relative', borderRadius: 20, border: '1.5px solid #24203A', background: '#FFEFA8', padding: '22px 14px 14px', display: 'flex', flexDirection: 'column', gap: 8, marginTop: 6 }}>
               <span className="sticker" style={{ background: '#fff' }}>GOING WELL? ADD A SIDEQUEST</span>
-              <span style={{ fontSize: 16, fontWeight: 800 }}>{addons[0]?.name} · ${addons[0]?.ticket} for two</span>
-              <span className="sub" style={{ fontSize: 12, color: '#4F4866' }}>{addons[0]?.walk} min away · comes with quest games · 🎁 {addons[0]?.reward.toLowerCase()}</span>
+              <span style={{ fontSize: 16, fontWeight: 800 }}>{addons[0]?.name}</span>
+              <span className="sub" style={{ fontSize: 12, color: '#4F4866' }}>{addons[0]?.walkText} · quest games free for a limited time · 🎁 {addons[0]?.reward.toLowerCase()}</span>
             </Link>
           ) : !qs.started ? (
             <div style={{ position: 'relative', borderRadius: 20, border: '1.5px solid #24203A', background: '#E9E1FF', padding: '22px 14px 14px', display: 'flex', flexDirection: 'column', gap: 10, marginTop: 6 }}>
-              <span className="sticker" style={{ background: '#fff' }}>SIDEQUEST · TICKETS BOUGHT</span>
+              <span className="sticker" style={{ background: '#fff' }}>SIDEQUEST · QUESTS READY</span>
               <span style={{ fontSize: 16, fontWeight: 800 }}>{v.sq.name}</span>
               <span className="sub" style={{ fontSize: 12, color: '#4F4866' }}>{qs.quests.length} quest games inside · finish all → 🎁 {v.sq.reward.toLowerCase()}</span>
               <button className="btn dark sm" style={{ flex: 'none', height: 44 }} onClick={startSidequest}><Icon name="pin" color="#fff" size={14} />We’re here · start sidequest</button>
@@ -195,11 +195,19 @@ export default function OnADate() {
             </span>
           )}
 
+          {[core, v.sq].filter(it => it && qs.bonuses[it.id]?.[user.id]).map(it => (
+            <div key={it.id} style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '10px 12px', borderRadius: 16, background: '#FFFBEA', border: '1px dashed #E0C36A' }}>
+              <span style={{ fontSize: 20 }}>🍪</span>
+              <span style={{ flex: 1, fontSize: 12, fontWeight: 700 }}>Free cookie for your {it.short ?? it.name} tickets — show the team</span>
+              <span className="tag" style={{ background: '#fff' }}>{cookieCode(plan.id, it.id, user.id)}</span>
+            </div>
+          ))}
+
           <Link href={`/plan/${plan.id}`} style={{ display: 'flex', alignItems: 'center', gap: 12, padding: 12, borderRadius: 18, background: '#F5F5F7' }}>
             <span className="tile" style={{ background: '#FFE1DC' }}><Icon name="pin" size={15} /></span>
             <div style={{ flex: 1, display: 'flex', flexDirection: 'column' }}>
-              <span style={{ fontSize: 14, fontWeight: 800 }}>{addons.length} sidequests nearby{addons.length ? `, from $${Math.min(...addons.map(a => a.ticket))}` : ''}</span>
-              <span className="sub" style={{ fontSize: 12 }}>{addons[0] ? `${addons[0].name} ${addons[0].walk} min away · quests + rewards` : 'If it’s going well'}</span>
+              <span style={{ fontSize: 14, fontWeight: 800 }}>{addons.length} sidequests nearby · quests free</span>
+              <span className="sub" style={{ fontSize: 12 }}>{addons[0] ? `${addons[0].name} · ${addons[0].walkText}` : 'If it’s going well'}</span>
             </div>
             <span className="pill" style={{ background: '#D9442F', color: '#fff' }}>See all</span>
           </Link>

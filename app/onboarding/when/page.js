@@ -62,7 +62,8 @@ export default function When() {
             ))}
           </div>
           <MapCanvas area={area} onChange={setArea} region={region} />
-          {region === 'midtown' && <span className="sub" style={{ fontSize: 12, marginTop: -4 }}>Holiday season: the Rockefeller tree, Bryant Park, the Fifth Ave windows, Wollman, Grand Central and more.</span>}
+          {region === 'midtown' && <span className="sub" style={{ fontSize: 12, marginTop: -4 }}>🎄 Holiday season: the Rockefeller tree, Top of the Rock, Bryant Park, the Fifth Ave windows, Wollman, Grand Central and more.</span>}
+          {region === 'citywide' && <span className="sub" style={{ fontSize: 12, marginTop: -4 }}>🎄 Holiday lights across NYC: Lightscape, the NYBG train show, Dyker Heights, skating under the Brooklyn Bridge.</span>}
 
           <div className="card" style={{ padding: 14, display: 'flex', flexDirection: 'column', gap: 12 }}>
             <div style={{ display: 'flex', justifyContent: 'space-between' }}>

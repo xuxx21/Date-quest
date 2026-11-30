@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { getPlan, updatePlan, listMessages, sendMessage, subscribePlan, isSeed } from '@/lib/db';
-import { loadPlanView } from '@/lib/plan';
+import { loadPlanView, corePrice } from '@/lib/plan';
 import { CHAT_KINDS } from '@/lib/quest';
 import { Icon, Avatar, Back, useMe, DemoBanner } from '@/components/ui';
 
@@ -110,7 +110,7 @@ export default function Chat() {
                   <span className="tile" style={{ background: '#FFE1DC' }}><Icon name={m.kind === 'treat' ? 'gift' : 'split'} size={16} /></span>
                   <div style={{ display: 'flex', flexDirection: 'column' }}>
                     <span style={{ fontSize: 15, fontWeight: 800 }}>{m.kind === 'treat' ? 'The core’s on me' : 'Let’s split the core'}</span>
-                    <span className="sub" style={{ fontSize: 12 }}>{core.venue} · ${core.price} for two</span>
+                    <span className="sub" style={{ fontSize: 12 }}>{core.venue} · {corePrice(core) === 'FREE' ? 'free event' : corePrice(core) === 'AT VENUE' ? 'tickets on official site' : `${corePrice(core)} for two`}</span>
                   </div>
                 </div>
                 <span style={{ fontSize: 13, color: '#4F4866' }}>“{m.body}”</span>

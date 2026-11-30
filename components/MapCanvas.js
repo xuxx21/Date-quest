@@ -2,6 +2,9 @@
 import { useRef, useState } from 'react';
 import { NEIGHBORHOODS } from '@/data/catalog';
 
+const CITY_LABELS = [
+  { name: 'BRONX', x: 230, y: 62 }, { name: 'MANHATTAN', x: 70, y: 118 }, { name: 'QUEENS', x: 270, y: 120 }, { name: 'BROOKLYN', x: 210, y: 214 },
+];
 const MIDTOWN_LABELS = [
   { name: 'CENTRAL PARK', x: 150, y: 46 }, { name: 'ROCKEFELLER CTR', x: 150, y: 138 },
   { name: 'BRYANT PARK', x: 120, y: 184 }, { name: 'GRAND CENTRAL', x: 238, y: 192 }, { name: 'HERALD SQ', x: 96, y: 216 },
@@ -29,6 +32,7 @@ function simplify(pts) {
 
 export default function MapCanvas({ area, onChange, markers = [], route, height = 206, showChrome = true, region = 'brooklyn' }) {
   const midtown = region === 'midtown';
+  const city = region === 'citywide';
   const svg = useRef(null);
   const [draft, setDraft] = useState(null);
   const drawing = useRef(false);
@@ -54,7 +58,16 @@ export default function MapCanvas({ area, onChange, markers = [], route, height 
     <div className="map" style={{ height }}>
       <svg ref={svg} viewBox={`${VB.x} ${VB.y} ${VB.w} ${VB.h}`} preserveAspectRatio="xMidYMid slice"
         style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', cursor: onChange ? 'crosshair' : 'default' }} {...handlers}>
-        {midtown ? (
+        {city ? (
+          <>
+            <rect x="-10" y="0" width="380" height="260" fill="#CDE6FF" />
+            <path d="M150 28 L330 28 L330 78 L200 82 L170 74 Z" fill="#F0EEF6" />
+            <path d="M152 72 L176 76 L140 168 L122 160 Z" fill="#F0EEF6" />
+            <path d="M200 86 L350 84 L350 172 L230 176 L190 150 Z" fill="#F0EEF6" />
+            <path d="M120 170 L190 160 L240 180 L300 176 L320 240 L110 240 Z" fill="#F0EEF6" />
+            <path d="M130 238 L160 170 M180 166 L300 236" stroke="#FFFFFF" strokeWidth="4" />
+          </>
+        ) : midtown ? (
           <>
             <rect x="70" y="0" width="236" height="70" rx="6" fill="#DDF5E6" />
             <path d="M80 28 L80 240 M120 28 L120 240 M165 28 L165 240 M225 28 L225 240 M262 28 L262 240 M300 70 L300 240" stroke="#FFFFFF" strokeWidth="6" />
@@ -82,8 +95,8 @@ export default function MapCanvas({ area, onChange, markers = [], route, height 
           </g>
         ))}
       </svg>
-      {(midtown ? MIDTOWN_LABELS : NEIGHBORHOODS).map(n => <span key={n.name} className="lbl" style={{ left: n.x, top: n.y - VB.y, fontSize: midtown ? 9.5 : 11 }}>{n.name}</span>)}
-      {!midtown && <span className="lbl" style={{ right: 22, top: 26, color: '#8E89A0', fontWeight: 700 }}>BUSHWICK</span>}
+      {(city ? CITY_LABELS : midtown ? MIDTOWN_LABELS : NEIGHBORHOODS).map(n => <span key={n.name} className="lbl" style={{ left: n.x, top: n.y - VB.y, fontSize: midtown || city ? 9.5 : 11 }}>{n.name}</span>)}
+      {!midtown && !city && <span className="lbl" style={{ right: 22, top: 26, color: '#8E89A0', fontWeight: 700 }}>BUSHWICK</span>}
       {midtown && <span className="lbl" style={{ right: 10, bottom: 8, color: '#8E89A0', fontWeight: 700, fontSize: 9 }}>↓ UNION SQ</span>}
       {onChange && showChrome && (
         <>

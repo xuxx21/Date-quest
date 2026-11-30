@@ -14,30 +14,46 @@ Rewards in the app are **concept perks** — we have no partnership with any of 
 | Grand Central Holiday Train Show + Fair | Train Show Nov 13 – Feb; Holiday Fair Nov 9 – Dec 24 | free | [grandcentralterminal.com](https://www.grandcentralterminal.com/event/holidaytrainshow) |
 | Union Square Holiday Market crawl | Nov 12 – Dec 24 (beer + wine this year) | free entry | [Time Out](https://www.timeout.com/newyork/news/the-union-square-holiday-market-officially-opens-today-111226) |
 
-## In the app: sidequests (quest pack $5 for two, event itself free unless noted)
+## In the app: Top of the Rock (Midtown) and the "All NYC" map
 
-| Sidequest | When | Note |
+| Core plan | When (2026–27) | Tickets |
 |---|---|---|
-| Columbus Circle market cocoa crawl | Dec 1 – 31 | [Secret NYC 2026 calendar](https://secretnyc.co/?p=416029) |
-| Window hunt: Saks → Bergdorf → Tiffany | evenings | Bergdorf at 58th & Fifth, Tiffany at 57th |
-| Bryant Park Holiday Shops gift swap | through Jan 3 | 180+ kiosks |
-| Grand Central trains + whispering gallery | Train Show weekdays 10–7:30, weekends 10–6 | whispering gallery is outside the Oyster Bar |
-| Macy's windows + Holiday Square | Nov 12 – Jan 2 | [Secret NYC](https://secretnyc.co/?p=416029) |
-| **Brooklyn:** Williamsburg Winter Village | Fri–Sun in December · **2026 dates TBC** (2025: Dec 5–28, ~$12 entry) | Bk Backyard, 151 Banker St |
-| **Brooklyn:** Rooftop rink at Westlight (The William Vale) | **2026 dates TBC** | |
-| **Brooklyn:** Greenpointers Holiday Market | **Sun Dec 6**, Greenpoint Loft, 67 West St | [Secret NYC](https://secretnyc.co/?p=416029) |
+| Tree up close + Top of the Rock | Dec 3 – Jan 3, daily 8am–midnight; every holiday ticket includes up-close tree viewing | [official](https://www.rockefellercenter.com/holiday-top-of-the-rock) |
+| Lightscape, Brooklyn Botanic Garden | Nov 20 – Jan 3, evenings, timed entry; value nights from $29 | [bbg.org/lightscape](https://www.bbg.org/lightscape) |
+| NYBG Holiday Train Show (Bronx) | Nov 14 – Jan 10 | [nybg.org](https://www.nybg.org) |
+| Dyker Heights lights walk | early Dec – first week of Jan; free | 11th–13th Ave, 83rd–86th St |
+| Roebling Rink, Brooklyn Bridge Park | from Nov 14; first two sessions each day free | [roeblingrink.com](https://roeblingrink.com) · [I LOVE NY](https://www.iloveny.com/thebeat/post/ice-skating-season-at-roebling-rink-at-brooklyn-bridge-park-returns-november-14/) |
 
-## Not in the app yet (good for a second route set)
+## In the app: sidequests (quest packs free for a limited time)
 
-- **Lightscape**, Brooklyn Botanic Garden — Nov 20, 2026 – Jan 3, 2027, evening timed tickets ([bbg.org](https://www.bbg.org/lightscape))
-- **NYBG Holiday Train Show** (Bronx) — Nov 14, 2026 – Jan 10, 2027; Holiday Train Nights on select evenings ([nybg.org](https://nybg.org))
-- **Dyker Heights lights** (11th–13th Ave, 83rd–86th St) — free, usually through the first week of January
-- **Top of the Rock** — every ticket Dec 3 – Jan 2 includes a Tree Viewing Experience
-- **Rockefeller Holiday Chalets** — Nov 6 – Jan 2 (closed Dec 1–2)
-- **Roebling Rink**, Brooklyn Bridge Park — opens Nov 24
-- **Hanukkah menorah lightings** at Grand Army Plaza (Manhattan, 5th Ave & 59th; and Brooklyn) — nightly during Hanukkah
-- **Holiday pop-up bars** (Miracle, Sippin' Santa, Rolf's) — 2026 locations to confirm
-- Rockefeller tree lighting night (Dec 2) is broadcast; the ceremony itself isn't open to the public, so avoid planning dates around it
+| Sidequest | When | Map |
+|---|---|---|
+| Columbus Circle market cocoa crawl | Dec 1 – 31 | Midtown |
+| Window hunt: Saks → Bergdorf → Tiffany | evenings | Midtown |
+| World's largest menorah lighting, Grand Army Plaza (5th & 59th) | nightly during Hanukkah, Dec 4 – 12 ([hebcal](https://www.hebcal.com/holidays/hanukkah-2026)) | Midtown |
+| Bryant Park Holiday Shops gift swap | through Jan 3 | Midtown |
+| Grand Central trains + whispering gallery | weekdays 10–7:30, weekends 10–6 | Midtown |
+| Macy's windows + Holiday Square | Nov 12 – Jan 2 | Midtown |
+| Grand Army Plaza menorah, Brooklyn (latkes) | nightly Dec 4 – 12 | All NYC |
+| FAD holiday market at Empire Stores, DUMBO | daily Nov 30 – Dec 20 | All NYC |
+| Brooklyn Flea DUMBO holiday edition | Sat–Sun through December | All NYC |
+| Dyker Heights best-house vote | evenings | All NYC |
+| Williamsburg Winter Village | Fri–Sun in Dec · **2026 dates TBC** (2025 ~$12 entry) | North Brooklyn |
+| Rooftop rink at Westlight | **2026 dates TBC** | North Brooklyn |
+| Greenpointers Holiday Market | Sun Dec 6, Greenpoint Loft | North Brooklyn |
+
+## How the money works in the pilot
+
+- **Quest packs are free for a limited time.** Every sidequest shows ~~$5~~ FREE.
+- **Events with official tickets** (Rockefeller rink, Top of the Rock, Wollman, Lightscape, NYBG, Roebling, Williamsburg Winter Village) show "Get tickets": it opens the official page with `?utm_source=datequest`. When the user taps "I bought tickets", the app shows a **free-cookie code** (`CK-…`). The Date Quest team hands out the cookie in person — there is no venue partnership.
+- **Rewards for finishing a quest pack** are also provided by the team during the pilot.
+- To see who claimed cookies: Supabase → Table Editor → `messages`, filter `kind = bonus` (and `kind = ticket_click` for link taps).
+
+## Still not in the app
+
+- Holiday pop-up bars (Miracle, Sippin' Santa, Rolf's) — 2026 locations to confirm
+- Rockefeller Holiday Chalets (Nov 6 – Jan 2, closed Dec 1–2) — pricey, from ~$50
+- Rockefeller tree lighting night (Dec 2) — broadcast; the ceremony itself isn't open to the public
 
 ## How to add a route
 
