@@ -7,8 +7,9 @@ import { loadPlanView, dayLabel } from '@/lib/plan';
 import { questState } from '@/lib/quest';
 import { rewardCode } from '@/lib/quest';
 import { Icon, Back, useMe, DemoBanner } from '@/components/ui';
+import { Sketch, sketchFor } from '@/components/Doodles';
 
-const TILES = ['#DCEEFB', '#FFF0B8', '#FFE3EA', '#DCEEFB'];
+const TILES = ['#D3EBFF', '#FFEB99', '#FFD9E3', '#D3EBFF'];
 const fmt = iso => iso ? new Date(iso).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) : null;
 
 // "Your night, in quests" — only you can see your journal.
@@ -42,7 +43,7 @@ export default function Journal() {
         <div className="pad" style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
           <div className="topbar">
             <Back href="/me" />
-            <span className="tag" style={{ background: '#FFD45C', transform: 'rotate(2deg)' }}>{played.length} OF {qs.quests.length} QUESTS · {qs.stamps} ★</span>
+            <span className="tag" style={{ background: '#FFD23F', transform: 'rotate(2deg)' }}>{played.length} OF {qs.quests.length} QUESTS · {qs.stamps} ★</span>
           </div>
           <h1 className="h1">Your night, <i>in quests</i></h1>
           <span className="sub">{date} · {time} · with {partner.name} · {stops.join(' → ')}</span>
@@ -50,7 +51,7 @@ export default function Journal() {
         <div className="body" style={{ paddingBottom: 16 }}>
           {played.length === 0 && <div className="card" style={{ padding: 16 }}><span className="sub">{v.sq ? 'No quests played this time.' : 'No sidequest this time. Add one to your next plan to get quest games and a reward.'}</span></div>}
           {qs.rewardUnlocked && (
-            <div className="ticket" style={{ gridTemplateColumns: '1fr 96px', background: '#FFD45C', marginTop: 6 }}>
+            <div className="ticket" style={{ gridTemplateColumns: '1fr 96px', background: '#FFD23F', marginTop: 6 }}>
               <span className="sticker" style={{ left: 12 }}>REWARD UNLOCKED</span>
               <div style={{ padding: '20px 14px 14px', display: 'flex', flexDirection: 'column', gap: 2 }}>
                 <span style={{ fontSize: 15, fontWeight: 800 }}>🎁 {v.sq.reward}</span>
@@ -63,11 +64,10 @@ export default function Journal() {
             {played.map((q, i) => {
               const ans = qs.answers[q.id] || {};
               return (
-                <div key={q.id} className="rise" style={{ background: '#FFFAEF', padding: 8, paddingBottom: 12, borderRadius: 6, boxShadow: '0 2px 10px rgba(59,31,27,.10)', border: '1px solid #EADFC8', transform: `rotate(${i % 2 ? 2 : -2}deg)`, display: 'flex', flexDirection: 'column', gap: 8, animationDelay: `${i * 0.08}s` }}>
-                  <div style={{ height: 96, borderRadius: 3, background: TILES[i % 4], backgroundImage: 'radial-gradient(rgba(59,31,27,.12) 1px, transparent 1.3px)', backgroundSize: '10px 10px', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 8, textAlign: 'center' }}>
-                    {q.kind === 'dare'
-                      ? <Icon name="check" size={26} width={2.4} />
-                      : <span style={{ fontSize: 13, fontWeight: 700, lineHeight: 1.3 }}>{ans[user.id] ?? '—'}<br /><span style={{ opacity: .5 }}>&amp;</span><br />{ans[v.partnerId] ?? '—'}</span>}
+                <div key={q.id} className="rise" style={{ background: '#FFFDF7', padding: 8, paddingBottom: 12, borderRadius: 6, boxShadow: '0 2px 10px rgba(58,31,28,.10)', border: '1px solid #F0DFC4', transform: `rotate(${i % 2 ? 2 : -2}deg)`, display: 'flex', flexDirection: 'column', gap: 8, animationDelay: `${i * 0.08}s` }}>
+                  <div style={{ height: 112, borderRadius: 3, background: TILES[i % 4], display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 2, padding: 6, textAlign: 'center' }}>
+                    <Sketch kind={sketchFor(q)} size={q.kind === 'dare' ? 76 : 56} />
+                    {q.kind !== 'dare' && <span style={{ fontSize: 11, fontWeight: 700, lineHeight: 1.25, display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>{ans[user.id] ?? '—'} <span style={{ opacity: .5 }}>&amp;</span> {ans[v.partnerId] ?? '—'}</span>}
                   </div>
                   <span style={{ fontSize: 12, fontWeight: 700, padding: '0 4px' }}>{q.title}</span>
                 </div>

@@ -44,7 +44,7 @@ export default function Me() {
             <Link href="/onboarding/interests" className="btn ghost sm" style={{ flex: 'none' }}>Edit interests</Link>
           </div>
           <div className="card" style={{ padding: 14, display: 'flex', alignItems: 'center', gap: 10 }}>
-            <span className="tile" style={{ background: '#DCEEFB' }}><Icon name="lock" size={15} /></span>
+            <span className="tile" style={{ background: '#D3EBFF' }}><Icon name="lock" size={15} /></span>
             <div style={{ flex: 1, display: 'flex', flexDirection: 'column' }}>
               <span style={{ fontSize: 14, fontWeight: 800 }}>Pay style · private</span>
               <span className="sub" style={{ fontSize: 12 }}>{PAY[profile.pay]} — never shown on your profile</span>
@@ -62,14 +62,14 @@ export default function Me() {
             <span style={{ fontSize: 14, fontWeight: 800 }}>Date journal <span className="sub" style={{ fontSize: 11, fontWeight: 500 }}>· only you can see this</span></span>
             {nights.length === 0 && <span className="sub" style={{ fontSize: 12 }}>Your quests and rewards land here after each date.</span>}
             {nights.map(({ v, qs }) => (
-              <Link key={v.plan.id} href={`/journal/${v.plan.id}`} style={{ display: 'flex', gap: 10, alignItems: 'center', paddingTop: 8, borderTop: '1px solid #EADFC8' }}>
+              <Link key={v.plan.id} href={`/journal/${v.plan.id}`} style={{ display: 'flex', gap: 10, alignItems: 'center', paddingTop: 8, borderTop: '1px solid #F0DFC4' }}>
                 <Avatar person={v.partner} size={36} />
                 <div style={{ flex: 1, display: 'flex', flexDirection: 'column' }}>
                   <span style={{ fontSize: 14, fontWeight: 800 }}>{v.partner.name} · {v.when}</span>
                   <span className="sub" style={{ fontSize: 12 }}>{v.core.short.replace(/^an? /, '')}{v.sq ? ' → ' + v.sq.name.toLowerCase() : ''}</span>
                 </div>
-                {qs.stamps > 0 && <span className="tag" style={{ background: '#FFD45C', fontSize: 10 }}>{qs.stamps} ★</span>}
-                {qs.rewardUnlocked && <span className="tag" style={{ background: '#DFF2D8', fontSize: 10 }}>🎁</span>}
+                {qs.stamps > 0 && <span className="tag" style={{ background: '#FFD23F', fontSize: 10 }}>{qs.stamps} ★</span>}
+                {qs.rewardUnlocked && <span className="tag" style={{ background: '#D3F0C6', fontSize: 10 }}>🎁</span>}
               </Link>
             ))}
           </div>
@@ -98,13 +98,13 @@ function InviteCard({ userId, profile }) {
   };
   return (
     <div className="card bold" style={{ position: 'relative', padding: '20px 14px 14px', display: 'flex', flexDirection: 'column', gap: 8, marginTop: 6 }}>
-      <span className="sticker" style={{ background: '#DCEEFB' }}>PLAN WITH SOMEONE YOU KNOW</span>
+      <span className="sticker" style={{ background: '#D3EBFF' }}>PLAN WITH SOMEONE YOU KNOW</span>
       {partner ? (
         <>
           <span style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
             <Avatar person={partner} size={32} />
             <span style={{ flex: 1, fontSize: 14, fontWeight: 800 }}>Linked with {partner.name}</span>
-            <button className="pill" style={{ background: '#F5EAD2' }} onClick={unlink}>Unlink</button>
+            <button className="pill" style={{ background: '#FFF1D9' }} onClick={unlink}>Unlink</button>
           </span>
           <span className="sub" style={{ fontSize: 12 }}>Plan as many dates as you like from Set a date. Each one picks a new plan.</span>
         </>

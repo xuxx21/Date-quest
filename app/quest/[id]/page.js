@@ -71,21 +71,21 @@ function Quest() {
         <div className="pad" style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
           <div className="topbar">
             <Back href="/on-a-date" />
-            <span className="chip" style={{ background: '#3B1F1B', color: '#FFFAEF', border: 'none', height: 32, fontWeight: 800 }}>
+            <span className="chip" style={{ background: '#3A1F1C', color: '#FFFDF7', border: 'none', height: 32, fontWeight: 800 }}>
               <span style={{ width: 7, height: 7, borderRadius: 4, background: '#FF8FB0' }} />LIVE · Quest {n} of {qs.quests.length}
             </span>
             <span style={{ display: 'flex', gap: 3 }}>
               {qs.quests.map((q, i) => (
-                <span key={q.id} style={{ width: 20, height: 20, borderRadius: 10, fontSize: 11, display: 'flex', alignItems: 'center', justifyContent: 'center', border: qs.completed.has(q.id) ? '1.5px solid #3B1F1B' : '1.5px dashed #D9C9A8', background: qs.completed.has(q.id) ? '#FFD45C' : 'transparent' }}>
+                <span key={q.id} style={{ width: 20, height: 20, borderRadius: 10, fontSize: 11, display: 'flex', alignItems: 'center', justifyContent: 'center', border: qs.completed.has(q.id) ? '1.5px solid #3A1F1C' : '1.5px dashed #E8D2AE', background: qs.completed.has(q.id) ? '#FFD23F' : 'transparent' }}>
                   {qs.completed.has(q.id) ? '★' : ''}
                 </span>
               ))}
             </span>
           </div>
 
-          <div className="card bold rise" style={{ position: 'relative', padding: '28px 18px 18px', display: 'flex', flexDirection: 'column', gap: 14, background: '#FFFAEF', marginTop: 8 }}>
+          <div className="card bold rise" style={{ position: 'relative', padding: '28px 18px 18px', display: 'flex', flexDirection: 'column', gap: 14, background: '#FFFDF7', marginTop: 8 }}>
             <span className="sticker">QUEST {n} OF {qs.quests.length}</span>
-            <span className="sticker" style={{ left: 'auto', right: 14, transform: 'rotate(3deg)', background: '#FFFAEF' }}>{KIND_LABEL[quest.kind]}</span>
+            <span className="sticker" style={{ left: 'auto', right: 14, transform: 'rotate(3deg)', background: '#FFFDF7' }}>{KIND_LABEL[quest.kind]}</span>
             <span className="label" style={{ color: '#2E8B3E' }}>{quest.title}</span>
             <h2 className="h1" style={{ fontSize: 30, lineHeight: 1.08, marginTop: -8 }}>{quest.prompt}</h2>
             <span className="sub">{KIND_HINT[quest.kind]}</span>
@@ -93,7 +93,7 @@ function Quest() {
             {quest.kind === 'secret' && mine === undefined && (
               <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
                 <textarea value={draft} onChange={e => setDraft(e.target.value)} placeholder="Type your answer…" rows={2}
-                  style={{ font: 'inherit', fontSize: 15, padding: 12, borderRadius: 14, border: '1.5px solid #3B1F1B', resize: 'none', outline: 'none', background: '#FFFAEF' }} />
+                  style={{ font: 'inherit', fontSize: 15, padding: 12, borderRadius: 14, border: '1.5px solid #3A1F1C', resize: 'none', outline: 'none', background: '#FFFDF7' }} />
                 <button className="btn dark sm" style={{ flex: 'none' }} disabled={!draft.trim()} onClick={() => lockIn(draft)}><Icon name="lock" color="#fff" size={13} />Lock in</button>
               </div>
             )}
@@ -117,11 +117,11 @@ function Quest() {
           </div>
 
           <div className="card" style={{ padding: '12px 14px', display: 'flex', alignItems: 'center', gap: 12 }}>
-            <span className="tile" style={{ background: '#FFF0B8' }}><Icon name="gift" size={15} /></span>
+            <span className="tile" style={{ background: '#FFEB99' }}><Icon name="gift" size={15} /></span>
             <span style={{ flex: 1, fontSize: 13, fontWeight: 600 }}>
               {qs.toReward > 1 ? `${qs.toReward} more stamps unlock ${v.sq.reward.toLowerCase()}` : `This stamp unlocks ${v.sq.reward.toLowerCase()}`}
             </span>
-            <span className="tag" style={{ background: '#FFD45C' }}>+1 ★</span>
+            <span className="tag" style={{ background: '#FFD23F' }}>+1 ★</span>
           </div>
         </div>
       </div>
@@ -139,14 +139,14 @@ function Quest() {
 
 function Row({ person, name, state, answer }) {
   return (
-    <div style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '10px 12px', borderRadius: 16, background: '#FFFAEF', border: state === 'locked' ? '1.5px solid #3B1F1B' : '1.5px dashed #D9C9A8' }}>
+    <div style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '10px 12px', borderRadius: 16, background: '#FFFDF7', border: state === 'locked' ? '1.5px solid #3A1F1C' : '1.5px dashed #E8D2AE' }}>
       <Avatar person={person} size={30} />
       <div style={{ flex: 1, display: 'flex', flexDirection: 'column' }}>
         <span style={{ fontSize: 14, fontWeight: 800 }}>{name}</span>
-        {answer && <span className="rise" style={{ fontSize: 15, color: '#3B1F1B' }}>{answer}</span>}
+        {answer && <span className="rise" style={{ fontSize: 15, color: '#3A1F1C' }}>{answer}</span>}
       </div>
       {!answer && (state === 'locked'
-        ? <span className="pill" style={{ background: '#DFF2D8', fontSize: 11 }}>✓ Locked in</span>
+        ? <span className="pill" style={{ background: '#D3F0C6', fontSize: 11 }}>✓ Locked in</span>
         : <span style={{ color: '#2E8B3E', letterSpacing: 2, fontWeight: 800 }}>{state === 'writing' ? '•••' : '…'}</span>)}
     </div>
   );

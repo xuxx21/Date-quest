@@ -7,7 +7,6 @@ import { fmtHour } from '@/lib/match';
 import { summarizeInterests, dayLabel } from '@/lib/plan';
 import { regionOf } from '@/data/catalog';
 import { Icon, Avatar, useMe, DemoBanner } from '@/components/ui';
-import { HolidayPanel } from '@/components/Doodles';
 
 // Where new sign-ups wait until the team turns matching on (after Dec 8).
 // Pilot testers skip this with an invite code.
@@ -52,7 +51,7 @@ export default function Waitlist() {
           <span className="brand">Date Quest</span>
           <Link href="/me" aria-label="Me"><Avatar person={user} size={36} /></Link>
         </div>
-        <span className="tag" style={{ alignSelf: 'flex-start', background: '#FFE3EA', transform: 'rotate(-2deg)' }}>🎄 WINTER BREAK IN NYC · {WINDOW.toUpperCase()}</span>
+        <span className="tag" style={{ alignSelf: 'flex-start', background: '#FFD9E3', transform: 'rotate(-2deg)' }}>🎄 WINTER BREAK IN NYC · {WINDOW.toUpperCase()}</span>
         <h1 className="h1">You’re on the list, <i>{user.name}</i>.</h1>
         <span className="sub" style={{ fontSize: 14 }}>
           Matching isn’t open in your area yet. We’re collecting sign-ups first, then opening {OPENS} for dates during winter break.
@@ -60,11 +59,10 @@ export default function Waitlist() {
       </div>
 
       <div className="body" style={{ gap: 12, paddingBottom: 24 }}>
-        <HolidayPanel height={160} kinds={['house', 'tree', 'train', 'gift', 'ornament']} />
         <div className="card bold" style={{ position: 'relative', padding: '20px 16px 16px', display: 'flex', flexDirection: 'column', gap: 10, marginTop: 6 }}>
           <span className="sticker">WE’LL EMAIL YOU</span>
           <span style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-            <span className="tile" style={{ background: '#DCEEFB' }}><Icon name="send" size={15} /></span>
+            <span className="tile" style={{ background: '#D3EBFF' }}><Icon name="send" size={15} /></span>
             <span style={{ fontSize: 14, fontWeight: 700, wordBreak: 'break-all' }}>{user.email}</span>
           </span>
           <span className="sub" style={{ fontSize: 12 }}>When matching opens, you’ll get one email with your first match. Nothing else.</span>
@@ -84,16 +82,16 @@ export default function Waitlist() {
           <div style={{ display: 'flex', gap: 8 }}>
             <input value={code} onChange={e => { setCode(e.target.value.toUpperCase()); setStatus(null); }} onKeyDown={e => e.key === 'Enter' && code && redeem()}
               placeholder="XMAS-XXXX" autoCapitalize="characters"
-              style={{ flex: 1, height: 44, borderRadius: 14, border: `1.5px solid ${status === 'bad' ? '#D93A2B' : '#3B1F1B'}`, padding: '0 14px', fontSize: 15, fontWeight: 700, letterSpacing: '.04em', outline: 'none', background: '#FFFAEF' }} />
+              style={{ flex: 1, height: 44, borderRadius: 14, border: `1.5px solid ${status === 'bad' ? '#E23B2A' : '#3A1F1C'}`, padding: '0 14px', fontSize: 15, fontWeight: 700, letterSpacing: '.04em', outline: 'none', background: '#FFFDF7' }} />
             <button className="btn dark sm" style={{ flex: 'none', height: 44, padding: '0 16px' }} disabled={!code || status === 'checking'} onClick={redeem}>
               {status === 'checking' ? '…' : 'Unlock'}
             </button>
           </div>
-          {status === 'bad' && <span style={{ fontSize: 12, fontWeight: 700, color: '#D93A2B' }}>That code isn’t valid or has been used up.</span>}
+          {status === 'bad' && <span style={{ fontSize: 12, fontWeight: 700, color: '#E23B2A' }}>That code isn’t valid or has been used up.</span>}
         </div>
 
         <button onClick={share} className="card" style={{ padding: 14, display: 'flex', alignItems: 'center', gap: 12, textAlign: 'left' }}>
-          <span className="tile" style={{ background: '#FFF0B8' }}><Icon name="heart" size={15} /></span>
+          <span className="tile" style={{ background: '#FFEB99' }}><Icon name="heart" size={15} /></span>
           <span style={{ flex: 1, display: 'flex', flexDirection: 'column' }}>
             <span style={{ fontSize: 14, fontWeight: 800 }}>{copied ? 'Link copied ✓' : 'Bring a friend'}</span>
             <span className="sub" style={{ fontSize: 12 }}>The more people near you sign up, the better your first match.</span>

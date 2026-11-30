@@ -22,13 +22,13 @@ export default function TicketBonus({ item, planId, userId, claimed, onChange })
   };
 
   if (claimed) return (
-    <div className="rise" style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '12px 14px', borderRadius: 18, background: '#FFF0B8', border: '1.5px solid #3B1F1B' }}>
+    <div className="rise" style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '12px 14px', borderRadius: 18, background: '#FFEB99', border: '1.5px solid #3A1F1C' }}>
       <span style={{ fontSize: 26 }}>🍪</span>
       <div style={{ flex: 1, display: 'flex', flexDirection: 'column' }}>
         <span style={{ fontSize: 14, fontWeight: 800 }}>Free cookie unlocked</span>
         <span className="sub" style={{ fontSize: 11 }}>Show this code to the Date Quest team at your date</span>
       </div>
-      <span className="tag" style={{ background: '#FFFAEF', fontSize: 12 }}>{cookieCode(planId, item.id, userId)}</span>
+      <span className="tag" style={{ background: '#FFFDF7', fontSize: 12 }}>{cookieCode(planId, item.id, userId)}</span>
     </div>
   );
 

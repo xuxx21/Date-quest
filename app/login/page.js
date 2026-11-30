@@ -3,7 +3,6 @@ import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { signInWithGoogle, DEMO } from '@/lib/db';
 import { DemoBanner } from '@/components/ui';
-import { HolidayPanel } from '@/components/Doodles';
 
 function GoogleG() {
   return (
@@ -27,17 +26,20 @@ export default function Login() {
   return (
     <div className="screen">
       <DemoBanner />
-      <div className="pad" style={{ flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: 16 }}>
-        <HolidayPanel height={250} kinds={['skate', 'tree', 'cocoa', 'menorah', 'gift']} style={{ marginTop: 6 }}>
-          <span style={{ position: 'absolute', left: 16, bottom: 12, color: '#FBF3E1', fontWeight: 800, fontStretch: '74%', fontSize: 18, letterSpacing: '-0.02em', background: '#D93A2B', paddingRight: 6 }}>WINTER BREAK · DEC 20 – JAN 24</span>
-        </HolidayPanel>
+      <div className="pad" style={{ flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: 18 }}>
+        <svg width="84" height="84" viewBox="0 0 84 84" aria-hidden="true" className="rise">
+          <rect width="84" height="84" rx="22" fill="#FFFDF7" stroke="#F0DFC4" />
+          <path d="M22 58 C30 40 46 52 54 34 C58 26 62 24 64 22" stroke="#3A1F1C" strokeWidth="2.4" strokeDasharray="1 6" strokeLinecap="round" fill="none" />
+          <path d="M22 62s-7-4.4-7-10a4 4 0 017-2.6A4 4 0 0129 52c0 5.6-7 10-7 10z" fill="#E23B2A" />
+          <path d="M64 12 C65 20 66 21 72 22 C66 23 65 24 64 32 C63 24 62 23 56 22 C62 21 63 20 64 12 Z" fill="#FFD23F" stroke="#3A1F1C" strokeWidth=".8" />
+        </svg>
         <h1 className="h1 rise" style={{ fontSize: 48, animationDelay: '.05s' }}>The best person,<br /><i>the best plan</i>.</h1>
         <p className="sub rise" style={{ fontSize: 15, margin: 0, animationDelay: '.1s' }}>
           NYC has too many options. Tell us what you'd actually do and when you're free — we find who and where fits you best.
         </p>
       </div>
       <div className="bottom" style={{ flexDirection: 'column', background: 'none' }}>
-        <button className="btn ghost" style={{ flex: 'none', border: '2px solid #3B1F1B', boxShadow: '0 4px 0 #3B1F1B' }} onClick={go} disabled={busy}>
+        <button className="btn ghost" style={{ flex: 'none', border: '1.5px solid #3A1F1C' }} onClick={go} disabled={busy}>
           <GoogleG />{busy ? 'Opening Google…' : 'Continue with Google'}
         </button>
         <span className="sub" style={{ textAlign: 'center', fontSize: 11 }}>

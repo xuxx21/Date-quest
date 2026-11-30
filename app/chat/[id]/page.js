@@ -75,26 +75,26 @@ export default function Chat() {
   return (
     <>
       <DemoBanner />
-      <div style={{ padding: '52px 16px 10px', display: 'flex', alignItems: 'center', gap: 10, background: '#FFFAEF', borderBottom: '1px solid #EADFC8' }}>
+      <div style={{ padding: '52px 16px 10px', display: 'flex', alignItems: 'center', gap: 10, background: '#FFFDF7', borderBottom: '1px solid #F0DFC4' }}>
         <Back href="/home" />
         <Avatar person={partner} size={42} />
         <div style={{ flex: 1, display: 'flex', flexDirection: 'column' }}>
           <span style={{ fontSize: 16, fontWeight: 800 }}>{partner.name}</span>
           <span className="sub" style={{ fontSize: 12 }}>{v.when} · {partner.home ?? 'Nearby'}</span>
         </div>
-        <span className="pill" style={{ background: '#DFF2D8', fontSize: 11 }}>ID verified</span>
+        <span className="pill" style={{ background: '#D3F0C6', fontSize: 11 }}>ID verified</span>
       </div>
 
-      <div style={{ margin: '10px 12px 0', padding: '12px 14px', borderRadius: 18, background: booked ? '#3B1F1B' : '#FFFAEF', color: booked ? '#FFFAEF' : '#3B1F1B', border: booked ? 'none' : '1px solid #EADFC8', display: 'flex', alignItems: 'center', gap: 10 }}>
+      <div style={{ margin: '10px 12px 0', padding: '12px 14px', borderRadius: 18, background: booked ? '#3A1F1C' : '#FFFDF7', color: booked ? '#FFFDF7' : '#3A1F1C', border: booked ? 'none' : '1px solid #F0DFC4', display: 'flex', alignItems: 'center', gap: 10 }}>
         <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 2 }}>
-          <span style={{ fontSize: 10, fontWeight: 800, letterSpacing: '.06em', color: booked ? '#FFD45C' : '#2E8B3E' }}>{v.when.toUpperCase()} · {core.venue.toUpperCase()}</span>
+          <span style={{ fontSize: 10, fontWeight: 800, letterSpacing: '.06em', color: booked ? '#FFD23F' : '#2E8B3E' }}>{v.when.toUpperCase()} · {core.venue.toUpperCase()}</span>
           <span style={{ fontSize: 13, fontWeight: 700 }}>{ended ? 'Date ended · chat closed' : plan.status === 'live' ? 'Live now · quests in the On a date tab' : booked ? 'Met up? Start the date to unlock quests' : 'Agree on who pays to book the core'}</span>
         </div>
         {ended
-          ? <button onClick={() => router.push(`/journal/${id}`)} style={{ height: 34, padding: '0 14px', borderRadius: 999, background: '#FFFAEF', color: '#3B1F1B', fontSize: 12, fontWeight: 800 }}>Journal</button>
+          ? <button onClick={() => router.push(`/journal/${id}`)} style={{ height: 34, padding: '0 14px', borderRadius: 999, background: '#FFFDF7', color: '#3A1F1C', fontSize: 12, fontWeight: 800 }}>Journal</button>
           : booked
-          ? <button onClick={() => router.push('/on-a-date')} style={{ height: 34, padding: '0 14px', borderRadius: 999, background: '#FFFAEF', color: '#3B1F1B', fontSize: 12, fontWeight: 800 }}>{plan.status === 'live' ? 'Open' : 'Start date'}</button>
-          : <Link href={`/plan/${id}`} style={{ height: 34, padding: '0 14px', borderRadius: 999, border: '1px solid #EADFC8', fontSize: 12, fontWeight: 800, display: 'flex', alignItems: 'center' }}>See plan</Link>}
+          ? <button onClick={() => router.push('/on-a-date')} style={{ height: 34, padding: '0 14px', borderRadius: 999, background: '#FFFDF7', color: '#3A1F1C', fontSize: 12, fontWeight: 800 }}>{plan.status === 'live' ? 'Open' : 'Start date'}</button>
+          : <Link href={`/plan/${id}`} style={{ height: 34, padding: '0 14px', borderRadius: 999, border: '1px solid #F0DFC4', fontSize: 12, fontWeight: 800, display: 'flex', alignItems: 'center' }}>See plan</Link>}
       </div>
 
       <div className="screen" style={{ padding: '12px 12px 8px', gap: 10 }}>
@@ -105,15 +105,15 @@ export default function Chat() {
             const pending = !booked;
             return (
               <div key={m.id} className="card bold rise" style={{ position: 'relative', alignSelf: mine ? 'flex-end' : 'flex-start', width: '88%', padding: '18px 14px 14px', display: 'flex', flexDirection: 'column', gap: 10, marginTop: 8 }}>
-                <span className="sticker" style={{ left: 'auto', right: 14, transform: 'rotate(3deg)', background: m.kind === 'treat' ? '#FFE3EA' : '#DCEEFB' }}>{mine ? 'YOUR' : partner.name.toUpperCase() + '’S'} {m.kind === 'treat' ? 'TREAT' : 'SPLIT'}</span>
+                <span className="sticker" style={{ left: 'auto', right: 14, transform: 'rotate(3deg)', background: m.kind === 'treat' ? '#FFD9E3' : '#D3EBFF' }}>{mine ? 'YOUR' : partner.name.toUpperCase() + '’S'} {m.kind === 'treat' ? 'TREAT' : 'SPLIT'}</span>
                 <div style={{ display: 'flex', gap: 10, alignItems: 'center' }}>
-                  <span className="tile" style={{ background: '#FFE3EA' }}><Icon name={m.kind === 'treat' ? 'gift' : 'split'} size={16} /></span>
+                  <span className="tile" style={{ background: '#FFD9E3' }}><Icon name={m.kind === 'treat' ? 'gift' : 'split'} size={16} /></span>
                   <div style={{ display: 'flex', flexDirection: 'column' }}>
                     <span style={{ fontSize: 15, fontWeight: 800 }}>{m.kind === 'treat' ? 'The core’s on me' : 'Let’s split the core'}</span>
                     <span className="sub" style={{ fontSize: 12 }}>{core.venue} · {corePrice(core) === 'FREE' ? 'free event' : corePrice(core) === 'AT VENUE' ? 'tickets on official site' : `${corePrice(core)} for two`}</span>
                   </div>
                 </div>
-                <span style={{ fontSize: 13, color: '#6B4A42' }}>“{m.body}”</span>
+                <span style={{ fontSize: 13, color: '#6B4740' }}>“{m.body}”</span>
                 {pending && !mine && (
                   <>
                     <button className="btn primary sm" style={{ flex: 'none' }} onClick={() => respond(m, 'accept')}>{m.kind === 'treat' ? 'Accept the treat' : 'Sounds good'}</button>
@@ -131,27 +131,27 @@ export default function Chat() {
           }
           return <span key={m.id} className={'bubble rise' + (mine ? ' me' : '')}>{m.body}</span>;
         })}
-        {typing && <span className="bubble" style={{ color: '#A08878', letterSpacing: 2 }}>•••</span>}
+        {typing && <span className="bubble" style={{ color: '#B0907F', letterSpacing: 2 }}>•••</span>}
         <span ref={end} />
       </div>
 
       {ended ? (
-        <div style={{ padding: '14px 16px 28px', background: '#FFFAEF', borderTop: '1px solid #EADFC8', textAlign: 'center' }} className="sub">
+        <div style={{ padding: '14px 16px 28px', background: '#FFFDF7', borderTop: '1px solid #F0DFC4', textAlign: 'center' }} className="sub">
           Chat reopens only if you both say “see again”.
         </div>
       ) : (
-      <div style={{ padding: '8px 12px 24px', background: '#FFFAEF', borderTop: '1px solid #EADFC8', display: 'flex', flexDirection: 'column', gap: 8 }}>
+      <div style={{ padding: '8px 12px 24px', background: '#FFFDF7', borderTop: '1px solid #F0DFC4', display: 'flex', flexDirection: 'column', gap: 8 }}>
         {!booked && (
           <div style={{ display: 'flex', gap: 6, overflowX: 'auto' }}>
-            <button className="pill" style={{ background: '#FFE3EA', flex: 'none' }} onClick={() => invite('treat')}>I’m treating</button>
-            <button className="pill" style={{ background: '#DCEEFB', flex: 'none' }} onClick={() => invite('split')}>Let’s split it</button>
-            <Link className="pill" style={{ background: '#FFF0B8', flex: 'none' }} href={`/plan/${id}`}>Add a sidequest</Link>
+            <button className="pill" style={{ background: '#FFD9E3', flex: 'none' }} onClick={() => invite('treat')}>I’m treating</button>
+            <button className="pill" style={{ background: '#D3EBFF', flex: 'none' }} onClick={() => invite('split')}>Let’s split it</button>
+            <Link className="pill" style={{ background: '#FFEB99', flex: 'none' }} href={`/plan/${id}`}>Add a sidequest</Link>
           </div>
         )}
         <div style={{ display: 'flex', gap: 8 }}>
           <input value={text} onChange={e => setText(e.target.value)} onKeyDown={e => e.key === 'Enter' && send()} placeholder={`Message ${partner.name}`}
-            style={{ flex: 1, height: 44, borderRadius: 22, border: '1px solid #EADFC8', background: '#F5EAD2', padding: '0 16px', fontSize: 14, outline: 'none' }} />
-          <button onClick={send} aria-label="Send" style={{ width: 44, height: 44, borderRadius: 22, background: '#D93A2B', display: 'flex', alignItems: 'center', justifyContent: 'center' }}><Icon name="send" color="#fff" width={2.2} /></button>
+            style={{ flex: 1, height: 44, borderRadius: 22, border: '1px solid #F0DFC4', background: '#FFF1D9', padding: '0 16px', fontSize: 14, outline: 'none' }} />
+          <button onClick={send} aria-label="Send" style={{ width: 44, height: 44, borderRadius: 22, background: '#E23B2A', display: 'flex', alignItems: 'center', justifyContent: 'center' }}><Icon name="send" color="#fff" width={2.2} /></button>
         </div>
       </div>
       )}

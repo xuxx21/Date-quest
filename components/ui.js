@@ -34,11 +34,11 @@ export function Icon({ name, size = 16, color = 'currentColor', width = 1.8 }) {
 
 // ---------- avatars ----------
 const LOOKS = {
-  maya: { hair: '#3B1F1B', bg: '#FFE3EA' }, jordan: { hair: '#7A4B2A', bg: '#DFF2D8' }, priya: { hair: '#2A1513', bg: '#DCEEFB' },
-  theo: { hair: '#C98A3B', bg: '#DCEEFB', short: true }, sofia: { hair: '#5B3A29', bg: '#FFF0B8' }, ben: { hair: '#3A2C22', bg: '#DCEEFB', short: true },
-  luna: { hair: '#D93A2B', bg: '#DCEEFB' }, sam: { hair: '#3B1F1B', bg: '#DFF2D8', short: true },
-  nina: { hair: '#8B5A3C', bg: '#FFF0B8' }, kai: { hair: '#2A1513', bg: '#DCEEFB', short: true }, rosa: { hair: '#4A2A1E', bg: '#FFE3EA' },
-  eli: { hair: '#6B4A2E', bg: '#DCEEFB', short: true }, june: { hair: '#3B1F1B', bg: '#DFF2D8' }, marco: { hair: '#2A1513', bg: '#FFE3EA', short: true },
+  maya: { hair: '#3A1F1C', bg: '#FFD9E3' }, jordan: { hair: '#7A4B2A', bg: '#D3F0C6' }, priya: { hair: '#2A1513', bg: '#D3EBFF' },
+  theo: { hair: '#C98A3B', bg: '#D3EBFF', short: true }, sofia: { hair: '#5B3A29', bg: '#FFEB99' }, ben: { hair: '#3A2C22', bg: '#D3EBFF', short: true },
+  luna: { hair: '#E23B2A', bg: '#D3EBFF' }, sam: { hair: '#3A1F1C', bg: '#D3F0C6', short: true },
+  nina: { hair: '#8B5A3C', bg: '#FFEB99' }, kai: { hair: '#2A1513', bg: '#D3EBFF', short: true }, rosa: { hair: '#4A2A1E', bg: '#FFD9E3' },
+  eli: { hair: '#6B4A2E', bg: '#D3EBFF', short: true }, june: { hair: '#3A1F1C', bg: '#D3F0C6' }, marco: { hair: '#2A1513', bg: '#FFD9E3', short: true },
 };
 export function Avatar({ person, size = 56 }) {
   if (!person) return null;
@@ -52,10 +52,10 @@ export function Avatar({ person, size = 56 }) {
       <svg width={size} height={size} viewBox="0 0 100 100" aria-hidden="true">
         {!look.short && <path d="M24 60 C20 32 33 16 50 16 C67 16 80 32 76 60 C75 72 70 78 63 78 L37 78 C30 78 25 72 24 60Z" fill={look.hair} />}
         <rect x="44" y="66" width="12" height="18" fill="#FFF4EC" />
-        <path d="M24 104 C24 88 35 82 50 82 C65 82 76 88 76 104Z" fill="#FFFFFF" stroke="#3B1F1B" strokeWidth="3" />
-        <ellipse cx="50" cy="50" rx="19" ry="22" fill="#FFF4EC" stroke="#3B1F1B" strokeWidth="3" />
+        <path d="M24 104 C24 88 35 82 50 82 C65 82 76 88 76 104Z" fill="#FFFFFF" stroke="#3A1F1C" strokeWidth="3" />
+        <ellipse cx="50" cy="50" rx="19" ry="22" fill="#FFF4EC" stroke="#3A1F1C" strokeWidth="3" />
         <path d={look.short ? 'M31 44 C31 30 42 26 50 27 C60 26 69 31 69 44 C64 38 57 36 50 37 C44 36 37 38 31 44Z' : 'M31 46 C32 33 41 27 50 28 C59 27 68 33 69 46 C63 41 57 37 50 39 C46 37 38 41 31 46Z'} fill={look.hair} />
-        <path d="M40 53 q3.5 -3.5 7 0 M53 53 q3.5 -3.5 7 0 M45 62 q5 5 10 0" stroke="#3B1F1B" strokeWidth="3" fill="none" strokeLinecap="round" />
+        <path d="M40 53 q3.5 -3.5 7 0 M53 53 q3.5 -3.5 7 0 M45 62 q5 5 10 0" stroke="#3A1F1C" strokeWidth="3" fill="none" strokeLinecap="round" />
         <circle cx="39" cy="60" r="3.5" fill="#FF8FB0" opacity="0.45" /><circle cx="61" cy="60" r="3.5" fill="#FF8FB0" opacity="0.45" />
       </svg>
     </span>

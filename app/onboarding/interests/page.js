@@ -36,13 +36,13 @@ export default function Interests() {
           <h1 className="h1">What would you <i>actually</i> do?</h1>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
             <span className="sub">Pick 3–10. The more you pick, the better we match.</span>
-            <span className="tag" style={{ background: '#FFD45C' }}>{picked.length} OF {MAX}</span>
+            <span className="tag" style={{ background: '#FFD23F' }}>{picked.length} OF {MAX}</span>
           </div>
         </div>
         <div className="body" style={{ paddingBottom: 16 }}>
           <div className="card" style={{ padding: '6px 14px' }}>
             {INTEREST_GROUPS.map((g, gi) => (
-              <div key={g.id} style={{ display: 'flex', gap: 12, padding: '12px 0', borderTop: gi ? '1px solid #EADFC8' : 'none' }}>
+              <div key={g.id} style={{ display: 'flex', gap: 12, padding: '12px 0', borderTop: gi ? '1px solid #F0DFC4' : 'none' }}>
                 <div style={{ width: 52, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 4 }}>
                   <span className="tile" style={{ background: g.tile }}><Icon name={GROUP_ICON[g.id]} size={15} /></span>
                   <span style={{ fontSize: 11, fontWeight: 700 }}>{g.label}</span>

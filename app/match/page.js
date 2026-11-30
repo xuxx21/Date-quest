@@ -8,7 +8,6 @@ import { SEED_PROFILES, INTEREST_GROUPS } from '@/data/catalog';
 const ITEM_LABEL = Object.fromEntries(INTEREST_GROUPS.flatMap(g => g.items.map(i => [i.id, i.label.toLowerCase()])));
 import MapCanvas from '@/components/MapCanvas';
 import { Icon, Avatar, useMe, DemoBanner } from '@/components/ui';
-import { ArtBadge } from '@/components/Doodles';
 
 export default function MatchPage() {
   return <Suspense fallback={<div className="screen" />}><Match /></Suspense>;
@@ -81,7 +80,7 @@ function Match() {
         <div className="pad" style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
           <div className="topbar">
             <span className="brand">Date Quest</span>
-            <span className="chip" style={{ height: 30, fontSize: 12 }}><Icon name="clock" size={13} color="#D93A2B" />{dayLabel(m.day)} · {fmtHour(profile.start)}–{fmtHour(profile.end)}</span>
+            <span className="chip" style={{ height: 30, fontSize: 12 }}><Icon name="clock" size={13} color="#E23B2A" />{dayLabel(m.day)} · {fmtHour(profile.start)}–{fmtHour(profile.end)}</span>
           </div>
           <h1 className="h1">{m.yourPerson ? <>Your next date, <i>{m.dayLong}</i></> : <>Your best fit for <i>{m.dayLong}</i></>}</h1>
           <span className="sub">{m.yourPerson ? `Out of ${result.things} things on in your shared window, this one fits you two best.` : `Out of ${result.people} people and ${result.things} things on in your window, these two fit you best.`}</span>
@@ -93,41 +92,41 @@ function Match() {
               <Avatar person={p} size={68} />
               <div style={{ display: 'flex', flexDirection: 'column', gap: 5 }}>
                 <span style={{ fontSize: 20, fontWeight: 800 }}>{p.name}{p.age ? `, ${p.age}` : ''}</span>
-                <span className="sub" style={{ fontSize: 12, color: '#D93A2B' }}>{p.home}{m.inRange ? ' · inside your range' : ''}</span>
+                <span className="sub" style={{ fontSize: 12, color: '#E23B2A' }}>{p.home}{m.inRange ? ' · inside your range' : ''}</span>
                 <span style={{ display: 'flex', gap: 6 }}>
-                  {m.yourPerson ? <span className="tag" style={{ background: '#FFE3EA' }}>♥ YOUR PERSON</span> : <span className="tag" style={{ background: '#FFD45C' }}>{m.percent}% MATCH</span>}
-                  {m.payFits && <span className="tag" style={{ background: '#DCEEFB' }}>PAY STYLES FIT</span>}
+                  {m.yourPerson ? <span className="tag" style={{ background: '#FFD9E3' }}>♥ YOUR PERSON</span> : <span className="tag" style={{ background: '#FFD23F' }}>{m.percent}% MATCH</span>}
+                  {m.payFits && <span className="tag" style={{ background: '#D3EBFF' }}>PAY STYLES FIT</span>}
                 </span>
               </div>
             </div>
-            {p.bio && <span style={{ fontSize: 13, color: '#6B4A42', lineHeight: 1.4 }}>“{p.bio}”</span>}
+            {p.bio && <span style={{ fontSize: 13, color: '#6B4740', lineHeight: 1.4 }}>“{p.bio}”</span>}
             {m.shared.length > 0 && (
               <span style={{ fontSize: 12, fontWeight: 700 }}>
-                {m.shared.length} {m.shared.length === 1 ? 'thing' : 'things'} in common: <span style={{ fontWeight: 500, color: '#7A5E54' }}>{m.shared.slice(0, 4).map(i => ITEM_LABEL[i]).join(', ')}{m.shared.length > 4 ? '…' : ''}</span>
+                {m.shared.length} {m.shared.length === 1 ? 'thing' : 'things'} in common: <span style={{ fontWeight: 500, color: '#8A665C' }}>{m.shared.slice(0, 4).map(i => ITEM_LABEL[i]).join(', ')}{m.shared.length > 4 ? '…' : ''}</span>
               </span>
             )}
             <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
-              {m.tags.map(t => <span key={t.label} className="pill" style={{ background: t.both ? '#DCEEFB' : '#FFF0B8' }}>{t.label}</span>)}
+              {m.tags.map(t => <span key={t.label} className="pill" style={{ background: t.both ? '#D3EBFF' : '#FFEB99' }}>{t.label}</span>)}
             </div>
           </div>
 
           <button className="ticket rise" style={{ textAlign: 'left', animationDelay: '.12s', marginTop: 6 }} onClick={seePlan}>
-            <span className="sticker" style={{ left: 12, background: core.holiday ? '#FFE3EA' : undefined }}>{core.holiday ? '🎄 HOLIDAY · YOUR CORE PLAN' : 'BEST FIT · YOUR CORE PLAN'}</span>
+            <span className="sticker" style={{ left: 12, background: core.holiday ? '#FFD9E3' : undefined }}>{core.holiday ? '🎄 HOLIDAY · YOUR CORE PLAN' : 'BEST FIT · YOUR CORE PLAN'}</span>
             <div style={{ padding: '22px 14px 14px', display: 'flex', flexDirection: 'column', gap: 8 }}>
               <div style={{ display: 'flex', gap: 10 }}>
-                <ArtBadge item={core} />
+                <span className="tile" style={{ background: '#FFFDF7', border: '1.5px solid #3A1F1C' }}><Icon name="target" size={16} color="#2E8B3E" /></span>
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
                   <span style={{ fontSize: 16, fontWeight: 800, lineHeight: 1.15 }}>{core.name}</span>
                   <span className="sub" style={{ fontSize: 12 }}>{dayLabel(m.day)} {fmtTime(m.start)}–{fmtTime(m.start + core.mins / 60)} · fits both your windows</span>
                 </div>
               </div>
-              <span style={{ fontSize: 12, color: '#6B4A42', lineHeight: 1.4 }}>Why this one: {m.why}</span>
-              {core.holiday && <span style={{ fontSize: 11, fontWeight: 700, color: '#D93A2B' }}>🎄 {core.season}</span>}
+              <span style={{ fontSize: 12, color: '#6B4740', lineHeight: 1.4 }}>Why this one: {m.why}</span>
+              {core.holiday && <span style={{ fontSize: 11, fontWeight: 700, color: '#E23B2A' }}>🎄 {core.season}</span>}
               <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
-                {core.perks.map(x => <span key={x} className="tag" style={{ background: '#DFF2D8', fontSize: 9.5 }}>{x.toUpperCase()}</span>)}
+                {core.perks.map(x => <span key={x} className="tag" style={{ background: '#D3F0C6', fontSize: 9.5 }}>{x.toUpperCase()}</span>)}
               </div>
             </div>
-            <div className="stub"><b style={{ fontSize: corePrice(core).length > 4 ? 15 : 22 }}>{corePrice(core)}</b><span className="label" style={{ color: '#3B1F1B', fontSize: 10 }}>{core.price ? 'Admit 2' : 'for two'}</span></div>
+            <div className="stub"><b style={{ fontSize: corePrice(core).length > 4 ? 15 : 22 }}>{corePrice(core)}</b><span className="label" style={{ color: '#3A1F1C', fontSize: 10 }}>{core.price ? 'Admit 2' : 'for two'}</span></div>
           </button>
           <span className="sub" style={{ fontSize: 12, textAlign: 'center' }}>Tap the ticket to see the plan</span>
         </div>
@@ -162,7 +161,7 @@ function Searching({ tick, profile }) {
       </div>
       <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
         {['Interests', 'Time window', 'Your drawn area', 'Pay style (private)'].map((t, i) => (
-          <span key={t} className="pill" style={{ background: tick > 4 + i * 4 ? '#DFF2D8' : '#FFFAEF', border: '1px solid #EADFC8', transition: 'background .3s' }}>
+          <span key={t} className="pill" style={{ background: tick > 4 + i * 4 ? '#D3F0C6' : '#FFFDF7', border: '1px solid #F0DFC4', transition: 'background .3s' }}>
             {tick > 4 + i * 4 ? '✓ ' : ''}{t}
           </span>
         ))}
