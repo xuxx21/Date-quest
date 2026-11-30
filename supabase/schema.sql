@@ -67,3 +67,7 @@ exception when duplicate_object then null; end $$;
 do $$ begin
   alter publication supabase_realtime add table public.messages;
 exception when duplicate_object then null; end $$;
+
+-- Let signed-in users reach these tables through the API (row-level security above still decides which rows).
+grant usage on schema public to authenticated;
+grant select, insert, update, delete on public.profiles, public.plans, public.messages to authenticated;
