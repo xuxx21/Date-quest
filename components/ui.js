@@ -101,6 +101,8 @@ export function useMe({ needProfile = true } = {}) {
   useEffect(() => {
     (async () => {
       const user = await getUser();
+      const inv = window.location.pathname.match(/^\/pair\/([^/]+)/);
+      if (inv) sessionStorage.setItem('dq:invite', inv[1]);
       if (!user) return router.replace('/login');
       const profile = await getProfile(user.id);
       if (needProfile && !profile?.days?.length) return router.replace(profile?.interests?.length ? '/onboarding/when' : '/onboarding/interests');

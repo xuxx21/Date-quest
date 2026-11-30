@@ -54,6 +54,10 @@ Everything people see in a plan lives in **`data/catalog.js`**:
 
 Venue names are fictional placeholders and perks are concept perks, not real partnerships. Map positions use the stylized map's coordinates (x 0–358, y 28–234).
 
+## Testing with people who already know each other
+
+Me → **Share invite link** gives a link like `/pair/<your id>`. Whoever opens it signs in, sets up, and is paired **directly with you** (no random matching) — good for friend or couple tests before opening matching to everyone. Both people need overlapping free days/hours in the same map.
+
 ## Holiday routes
 
 In *Where & when*, pick **🎄 Midtown** (Rockefeller rink + tree, Top of the Rock, Bryant Park, Fifth Ave windows, Wollman, Grand Central, Union Square) or **🎄 All NYC** (Lightscape, NYBG train show, Dyker Heights, Roebling Rink). North Brooklyn also has holiday sidequests. Quest packs are free for a limited time; events with official tickets link out and give a free cookie (handed out by the team). Content lives in `data/holiday.js`; dates and sources are in [`docs/holiday-routes.md`](docs/holiday-routes.md).

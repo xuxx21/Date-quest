@@ -41,6 +41,8 @@ export default function When() {
 
   const save = async () => {
     await saveProfile({ id: user.id, region, area, days, start, end, pay });
+    const invite = typeof window !== 'undefined' && sessionStorage.getItem('dq:invite');
+    if (invite && !editing) { sessionStorage.removeItem('dq:invite'); return router.push(`/pair/${invite}`); }
     router.push(editing ? '/home' : '/match');
   };
 

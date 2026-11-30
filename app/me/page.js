@@ -37,6 +37,7 @@ export default function Me() {
           <span className="sub">{summarizeInterests(profile.interests)}</span>
         </div>
         <div className="body" style={{ paddingBottom: 18 }}>
+          <InviteCard userId={user.id} />
           <div className="card" style={{ padding: 14, display: 'flex', flexDirection: 'column', gap: 10 }}>
             <span style={{ fontSize: 14, fontWeight: 800 }}>What I'd actually do</span>
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>{profile.interests.map(i => <span key={i} className="pill">{LABEL[i]}</span>)}</div>
@@ -79,5 +80,25 @@ export default function Me() {
       </div>
       <TabBar />
     </>
+  );
+}
+
+// "Plan with someone you know": share a link that pairs the other person directly with you.
+function InviteCard({ userId }) {
+  const [copied, setCopied] = useState(false);
+  const link = typeof window !== 'undefined' ? `${window.location.origin}/pair/${userId}` : '';
+  const share = async () => {
+    try {
+      if (navigator.share) await navigator.share({ title: 'Plan a Date Quest with me', url: link });
+      else { await navigator.clipboard.writeText(link); setCopied(true); setTimeout(() => setCopied(false), 2000); }
+    } catch { /* user closed the share sheet */ }
+  };
+  return (
+    <div className="card bold" style={{ position: 'relative', padding: '20px 14px 14px', display: 'flex', flexDirection: 'column', gap: 8, marginTop: 6 }}>
+      <span className="sticker" style={{ background: '#E9E1FF' }}>PLAN WITH SOMEONE YOU KNOW</span>
+      <span style={{ fontSize: 14, fontWeight: 800 }}>Skip matching — invite your person</span>
+      <span className="sub" style={{ fontSize: 12 }}>They sign in, set their interests and free time, and you two get a plan together.</span>
+      <button className="btn dark sm" style={{ flex: 'none' }} onClick={share}>{copied ? 'Link copied ✓' : 'Share invite link'}</button>
+    </div>
   );
 }
