@@ -4,7 +4,7 @@ import { useParams } from 'next/navigation';
 import { useCallback, useEffect, useState } from 'react';
 import { getPlan, updatePlan, sendMessage, subscribePlan, isSeed } from '@/lib/db';
 import { addonsFor, fmtTime } from '@/lib/match';
-import { loadPlanView } from '@/lib/plan';
+import { loadPlanView, corePrice } from '@/lib/plan';
 import { questsFor } from '@/data/quests';
 import MapCanvas from '@/components/MapCanvas';
 import { Icon, Avatar, Back, useMe, DemoBanner } from '@/components/ui';
@@ -72,7 +72,7 @@ export default function Plan() {
 
         <div className="body" style={{ gap: 12, paddingBottom: 16 }}>
           <div style={{ position: 'relative' }}>
-            <MapCanvas area={profile.area} height={130} route={sq ? [core, sq] : null}
+            <MapCanvas area={profile.area} height={130} route={sq ? [core, sq] : null} region={core.region}
               markers={[{ ...core, core: true }, ...sideqs.map(a => ({ x: a.x, y: a.y, on: sq?.id === a.id }))]} />
             <span className="float" style={{ position: 'absolute', left: 10, bottom: 10, fontSize: 11, padding: '4px 9px' }}>Everything inside your drawn area</span>
           </div>
@@ -86,7 +86,7 @@ export default function Plan() {
                 <span className="sub" style={{ fontSize: 12 }}>{fmtTime(plan.start)}–{v.endTime} · then you decide</span>
               </div>
             </div>
-            <div className="stub"><b>${core.price}</b><span className="label" style={{ color: '#24203A', fontSize: 10 }}>Admit 2</span></div>
+            <div className="stub"><b style={{ fontSize: corePrice(core).length > 4 ? 14 : 22 }}>{corePrice(core)}</b><span className="label" style={{ color: '#24203A', fontSize: 10 }}>{core.price ? 'Admit 2' : 'for two'}</span></div>
           </div>
 
           <div style={{ display: 'flex', alignItems: 'center', gap: 8, margin: '4px 0 0' }}>
@@ -103,7 +103,7 @@ export default function Plan() {
             const n = questsFor(a.id).length;
             return (
               <button key={a.id} onClick={() => choose(a)} className="card" style={{ position: 'relative', textAlign: 'left', padding: i === 0 ? '20px 14px 14px' : '16px 14px 14px', marginTop: 6, border: on ? '1.5px solid #E2483D' : '1px solid #ECEAF2', boxShadow: on ? '0 0 0 4px rgba(226,72,61,.10)' : undefined, display: 'flex', flexDirection: 'column', gap: 8 }}>
-                <span className="sticker" style={{ background: i === 0 ? '#FFC93C' : '#fff', fontSize: 9 }}>{i === 0 ? 'BEST FIT FOR YOU TWO' : a.label}</span>
+                <span className="sticker" style={{ background: i === 0 ? '#FFC93C' : a.holiday ? '#FFE1DC' : '#fff', fontSize: 9 }}>{i === 0 ? 'BEST FIT FOR YOU TWO' : a.label}</span>
                 <div style={{ display: 'flex', gap: 12, alignItems: 'center' }}>
                   <span className="tile" style={{ background: a.tile }}><Icon name="star" size={15} /></span>
                   <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 2 }}>
@@ -112,7 +112,7 @@ export default function Plan() {
                   </div>
                   <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end' }}>
                     <span style={{ fontSize: 17, fontWeight: 800 }}>${a.ticket}</span>
-                    <span className="label" style={{ fontSize: 9 }}>for two</span>
+                    <span className="label" style={{ fontSize: 9 }}>{a.free ? 'quest pack' : 'for two'}</span>
                   </div>
                   <span style={{ width: 22, height: 22, borderRadius: 11, border: on ? '6px solid #E2483D' : '1.5px solid #C9C5D6', flex: 'none' }} />
                 </div>
@@ -153,10 +153,10 @@ export default function Plan() {
             <span className="label" style={{ color: '#6B4DE0' }}>Sidequest tickets</span>
             <span style={{ fontSize: 20, fontWeight: 800 }}>{sq.name}</span>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 6, fontSize: 13 }}>
-              <Line l="Tickets for two" r={`$${sq.ticket}`} />
+              <Line l={sq.free ? 'Quest pack for two (the event itself is free)' : 'Tickets for two'} r={`$${sq.ticket}`} />
               <Line l={`${questsFor(sq.id).length} quest games`} r="Included" />
               <Line l={`Finish them all → ${sq.reward.toLowerCase()}`} r="🎁" />
-              <Line l="Cash back after the date" r={sq.perk} />
+              <Line l={sq.holiday ? 'At the venue' : 'Cash back after the date'} r={sq.perk} />
             </div>
             <span className="sub" style={{ fontSize: 11, display: 'flex', alignItems: 'center', gap: 6 }}><Icon name="lock" size={11} />Test mode — no real card is charged.</span>
             <button className="btn primary" style={{ flex: 'none' }} onClick={pay}>Pay ${sq.ticket} · test mode</button>

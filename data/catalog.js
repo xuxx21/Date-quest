@@ -1,3 +1,5 @@
+import { HOLIDAY_CORES, HOLIDAY_ADDONS } from './holiday';
+
 // Static content for the demo. Teammates can edit this file without touching any app code.
 // Map coordinates (x, y) are in the stylized map's space (358 × 206, see components/MapCanvas).
 // Venue names are fictional placeholders and perks are concept perks, not real partnerships.
@@ -78,7 +80,7 @@ export const DAYS = [
 ];
 
 // Core = the bookable 60–90 min experience. Price is for two.
-export const CORES = [
+const BASE_CORES = [
   { id: 'side-b', name: 'Secret listening-bar session', venue: 'Side B Listening Room', short: 'a secret listening bar',
     tags: ['live-gigs', 'jazz', 'hidden-bars', 'records', 'dj-sets'], x: 150, y: 96, open: 17, close: 23, mins: 90, price: 24,
     perks: ['$3 back', 'Free welcome drink'], blurb: 'Vinyl-only room behind a record shop. Each of you picks one record.' },
@@ -120,7 +122,7 @@ export const CORES = [
 // Sidequests = paid add-on activities near the core. Buying a ticket (price is for two) unlocks a pack of
 // quest cards for that place (data/quests.js); finishing all of them unlocks the venue's reward.
 // Venue names are fictional placeholders; rewards are concept perks, not real partnerships.
-export const ADDONS = [
+const BASE_ADDONS = [
   { id: 'dumplings', name: 'Dumpling tasting for two', label: 'PARTNER DEAL', tags: ['hole-in-the-wall', 'ramen'], x: 170, y: 110, ticket: 18, until: 'til 1 am', tile: '#FFE1DC',
     reward: 'An extra plate of dumplings', perk: '$2 back' },
   { id: 'rooftop-vinyl', name: 'Rooftop vinyl session', label: 'HOST DJ', tags: ['records', 'live-gigs', 'rooftops', 'dj-sets'], x: 160, y: 180, ticket: 24, until: 'starts 8:00', tile: '#E9E1FF',
@@ -156,11 +158,11 @@ export const SEED_PROFILES = [
     bio: 'I will absolutely duet with you. Warning: I pick the ballads.',
     opener: op('{x}!! I already know my first song', '{x}?? you had me at hello') },
   { id: 'seed:theo', name: 'Theo', age: 29, home: 'Greenpoint', x: 130, y: 80, avatar: 'theo',
-    interests: ['climbing', 'bike-rides', 'park-walks', 'coffee', 'kayaking', 'yoga', 'brunch'], days: ['sat', 'sun'], start: 10, end: 18, pay: 'split',
+    interests: ['climbing', 'bike-rides', 'park-walks', 'coffee', 'kayaking', 'skating', 'brunch'], days: ['sat', 'sun'], start: 10, end: 18, pay: 'split',
     bio: 'Morning person in a night-person city. Will bring snacks.',
     opener: op("{x}, love that. I'm in", "{x} before dinner? perfect") },
   { id: 'seed:sofia', name: 'Sofia', age: 25, home: 'Williamsburg', x: 150, y: 200, avatar: 'sofia',
-    interests: ['indie-films', 'street-art', 'galleries', 'coffee', 'photo-walks', 'bookstores', 'thrift', 'sunsets'], days: ['fri', 'sun'], start: 14, end: 22, pay: 'either',
+    interests: ['indie-films', 'street-art', 'galleries', 'coffee', 'photo-walks', 'bookstores', 'skating', 'flea-markets'], days: ['fri', 'sun'], start: 14, end: 22, pay: 'either',
     bio: 'Letterboxd is my love language. Will photograph your food.',
     opener: op('{x} sounds perfect honestly', 'wait {x} is such a good pick') },
   { id: 'seed:ben', name: 'Ben', age: 30, home: 'Greenpoint', x: 210, y: 64, avatar: 'ben',
@@ -201,6 +203,16 @@ export const SEED_PROFILES = [
     opener: op('{x}, love it', '{x}? you have good taste') },
 ];
 
+export const CORES = [...BASE_CORES.map(c => ({ region: 'brooklyn', ...c })), ...HOLIDAY_CORES];
+export const ADDONS = [...BASE_ADDONS.map(a => ({ region: 'brooklyn', ...a })), ...HOLIDAY_ADDONS];
+
+// Where a date can happen. Each region has its own stylized map in components/MapCanvas.
+export const REGIONS = {
+  brooklyn: { id: 'brooklyn', label: 'North Brooklyn', short: 'Greenpoint + Williamsburg' },
+  midtown: { id: 'midtown', label: 'Midtown · holiday', short: 'Midtown holiday route', holiday: true,
+    area: [[64, 34], [302, 34], [302, 234], [64, 234]] },
+};
+
 // The drawn area the user starts with (traced from the mockup).
 export const DEFAULT_AREA = [
   [96, 52], [150, 36], [205, 34], [238, 40], [262, 70], [282, 112], [274, 160], [286, 196],
@@ -211,3 +223,6 @@ export const NEIGHBORHOODS = [
   { name: 'GREENPOINT', x: 112, y: 86 },
   { name: 'WILLIAMSBURG', x: 158, y: 168 },
 ];
+
+REGIONS.brooklyn.area = DEFAULT_AREA;
+export const regionOf = id => REGIONS[id] ?? REGIONS.brooklyn;

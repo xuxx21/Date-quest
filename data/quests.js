@@ -49,6 +49,9 @@ export const PACKS = {
   ],
 };
 
+import { HOLIDAY_PACKS } from './holiday';
+Object.assign(PACKS, HOLIDAY_PACKS);
+
 export function questsFor(sidequestId) {
   return PACKS[sidequestId] ?? [];
 }

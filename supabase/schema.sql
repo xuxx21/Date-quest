@@ -94,3 +94,6 @@ alter table public.plans add column if not exists sidequest text;        -- ADDO
 alter table public.plans add column if not exists sidequest_by text;     -- who proposed it
 alter table public.plans add column if not exists sidequest_ok boolean default false;   -- the other person agreed
 alter table public.plans add column if not exists sidequest_paid boolean default false; -- tickets bought (test mode)
+
+-- ===== Regions (brooklyn | midtown holiday map) =====
+alter table public.profiles add column if not exists region text default 'brooklyn';

@@ -130,7 +130,7 @@ export default function OnADate() {
       <div className="screen" style={{ position: 'relative' }}>
         <DemoBanner />
         <div style={{ position: 'relative' }}>
-          <MapCanvas area={profile.area} height={300} showChrome={false}
+          <MapCanvas area={profile.area} height={300} showChrome={false} region={core.region}
             route={[core, ...chosen]}
             markers={[{ ...core, core: true }, ...addons.map(a => ({ x: a.x, y: a.y, on: chosen.includes(a) }))]} />
           <div style={{ position: 'absolute', top: 52, left: 16, right: 16, display: 'flex', justifyContent: 'space-between' }}>
@@ -151,7 +151,7 @@ export default function OnADate() {
             <button className="btn ghost sm" style={{ flex: 'none', padding: '0 14px', border: '1.5px solid #24203A' }} onClick={() => router.push(`/rate/${plan.id}`)}>End date</button>
           </div>
 
-          {!(v.sq && plan.sidequest_paid) ? (
+          {!(v.sq && plan.sidequest_paid) ? (!addons[0] ? null :
             <Link href={`/plan/${plan.id}`} style={{ position: 'relative', borderRadius: 20, border: '1.5px solid #24203A', background: '#FFEFA8', padding: '22px 14px 14px', display: 'flex', flexDirection: 'column', gap: 8, marginTop: 6 }}>
               <span className="sticker" style={{ background: '#fff' }}>GOING WELL? ADD A SIDEQUEST</span>
               <span style={{ fontSize: 16, fontWeight: 800 }}>{addons[0]?.name} · ${addons[0]?.ticket} for two</span>
@@ -198,7 +198,7 @@ export default function OnADate() {
           <Link href={`/plan/${plan.id}`} style={{ display: 'flex', alignItems: 'center', gap: 12, padding: 12, borderRadius: 18, background: '#F5F5F7' }}>
             <span className="tile" style={{ background: '#FFE1DC' }}><Icon name="pin" size={15} /></span>
             <div style={{ flex: 1, display: 'flex', flexDirection: 'column' }}>
-              <span style={{ fontSize: 14, fontWeight: 800 }}>{addons.length} sidequests nearby, from ${Math.min(...addons.map(a => a.ticket))}</span>
+              <span style={{ fontSize: 14, fontWeight: 800 }}>{addons.length} sidequests nearby{addons.length ? `, from $${Math.min(...addons.map(a => a.ticket))}` : ''}</span>
               <span className="sub" style={{ fontSize: 12 }}>{addons[0] ? `${addons[0].name} ${addons[0].walk} min away · quests + rewards` : 'If it’s going well'}</span>
             </div>
             <span className="pill" style={{ background: '#D9442F', color: '#fff' }}>See all</span>

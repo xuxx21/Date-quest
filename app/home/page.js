@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { listMyPlans } from '@/lib/db';
 import { fmtHour } from '@/lib/match';
 import { loadPlanView, summarizeInterests, dayLabel } from '@/lib/plan';
+import { regionOf } from '@/data/catalog';
 import { Icon, Avatar, TabBar, useMe, DemoBanner } from '@/components/ui';
 
 export default function Home() {
@@ -37,11 +38,11 @@ export default function Home() {
 
         <div className="body" style={{ gap: 14, paddingBottom: 18 }}>
           <div className="card bold rise" style={{ position: 'relative', padding: '20px 16px 16px', display: 'flex', flexDirection: 'column', gap: 12, marginTop: 6 }}>
-            <span className="sticker">THIS WEEKEND</span>
+            <span className="sticker" style={regionOf(profile.region).holiday ? { background: '#FFE1DC' } : {}}>{regionOf(profile.region).holiday ? '🎄 HOLIDAY SEASON' : 'THIS WEEKEND'}</span>
             <span style={{ fontSize: 18, fontWeight: 800 }}>Your date vibe</span>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 8, fontSize: 13 }}>
               <Row tile="#DCEEFF" icon="clock">{window_}</Row>
-              <Row tile="#FFE1DC" icon="pin">Greenpoint + Williamsburg (drawn)</Row>
+              <Row tile="#FFE1DC" icon="pin">{regionOf(profile.region).holiday ? '🎄 ' : ''}{regionOf(profile.region).short} (drawn)</Row>
               <Row tile="#FFEFA8" icon="target">{summarizeInterests(profile.interests)}</Row>
             </div>
             <div style={{ display: 'grid', gridTemplateColumns: '96px 1fr', gap: 8 }}>

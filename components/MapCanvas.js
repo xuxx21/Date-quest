@@ -1,6 +1,11 @@
 'use client';
 import { useRef, useState } from 'react';
 import { NEIGHBORHOODS } from '@/data/catalog';
+
+const MIDTOWN_LABELS = [
+  { name: 'CENTRAL PARK', x: 150, y: 46 }, { name: 'ROCKEFELLER CTR', x: 150, y: 138 },
+  { name: 'BRYANT PARK', x: 120, y: 184 }, { name: 'GRAND CENTRAL', x: 238, y: 192 }, { name: 'HERALD SQ', x: 96, y: 216 },
+];
 import { Icon } from './ui';
 
 // Stylized map of Greenpoint + Williamsburg. Coordinates match data/catalog.js.
@@ -22,7 +27,8 @@ function simplify(pts) {
   });
 }
 
-export default function MapCanvas({ area, onChange, markers = [], route, height = 206, showChrome = true }) {
+export default function MapCanvas({ area, onChange, markers = [], route, height = 206, showChrome = true, region = 'brooklyn' }) {
+  const midtown = region === 'midtown';
   const svg = useRef(null);
   const [draft, setDraft] = useState(null);
   const drawing = useRef(false);
@@ -48,8 +54,20 @@ export default function MapCanvas({ area, onChange, markers = [], route, height 
     <div className="map" style={{ height }}>
       <svg ref={svg} viewBox={`${VB.x} ${VB.y} ${VB.w} ${VB.h}`} preserveAspectRatio="xMidYMid slice"
         style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', cursor: onChange ? 'crosshair' : 'default' }} {...handlers}>
-        <path d="M-10 40 C40 70 30 170 60 280 L-10 280Z" fill="#CDE6FF" />
-        <path d="M150 -10 L140 280 M230 -10 L250 280 M60 110 L360 96 M70 190 L360 180" stroke="#FFFFFF" strokeWidth="7" />
+        {midtown ? (
+          <>
+            <rect x="70" y="0" width="236" height="70" rx="6" fill="#DDF5E6" />
+            <path d="M80 28 L80 240 M120 28 L120 240 M165 28 L165 240 M225 28 L225 240 M262 28 L262 240 M300 70 L300 240" stroke="#FFFFFF" strokeWidth="6" />
+            <path d="M40 74 L340 74 M40 122 L340 122 M40 168 L340 168 M40 210 L340 210" stroke="#FFFFFF" strokeWidth="7" />
+            <path d="M150 74 L118 240" stroke="#FFFFFF" strokeWidth="5" />
+            <circle cx="212" cy="52" r="9" fill="#CDE6FF" />
+          </>
+        ) : (
+          <>
+            <path d="M-10 40 C40 70 30 170 60 280 L-10 280Z" fill="#CDE6FF" />
+            <path d="M150 -10 L140 280 M230 -10 L250 280 M60 110 L360 96 M70 190 L360 180" stroke="#FFFFFF" strokeWidth="7" />
+          </>
+        )}
         {shown?.length > 1 && (
           <path d={draft ? 'M' + draft.map(p => p.join(' ')).join(' L') : toPath(shown)} fill={draft ? 'none' : 'rgba(255,122,104,0.16)'}
             stroke="#E2483D" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" strokeDasharray="7 5" />
@@ -64,8 +82,9 @@ export default function MapCanvas({ area, onChange, markers = [], route, height 
           </g>
         ))}
       </svg>
-      {NEIGHBORHOODS.map(n => <span key={n.name} className="lbl" style={{ left: n.x, top: n.y - VB.y }}>{n.name}</span>)}
-      <span className="lbl" style={{ right: 22, top: 26, color: '#8E89A0', fontWeight: 700 }}>BUSHWICK</span>
+      {(midtown ? MIDTOWN_LABELS : NEIGHBORHOODS).map(n => <span key={n.name} className="lbl" style={{ left: n.x, top: n.y - VB.y, fontSize: midtown ? 9.5 : 11 }}>{n.name}</span>)}
+      {!midtown && <span className="lbl" style={{ right: 22, top: 26, color: '#8E89A0', fontWeight: 700 }}>BUSHWICK</span>}
+      {midtown && <span className="lbl" style={{ right: 10, bottom: 8, color: '#8E89A0', fontWeight: 700, fontSize: 9 }}>↓ UNION SQ</span>}
       {onChange && showChrome && (
         <>
           <span className="float" style={{ left: 12, top: 12 }}><Icon name="pen" size={14} />Draw with your finger</span>

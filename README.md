@@ -54,6 +54,10 @@ Everything people see in a plan lives in **`data/catalog.js`**:
 
 Venue names are fictional placeholders and perks are concept perks, not real partnerships. Map positions use the stylized map's coordinates (x 0–358, y 28–234).
 
+## Holiday routes
+
+Pick **🎄 Midtown · holiday** in *Where & when* to get the holiday map: the Rockefeller tree rink, Bryant Park Winter Village, the Fifth Ave windows + Saks light show, Wollman, Grand Central's train show and the Union Square market, plus holiday sidequests with their own quest packs. Brooklyn also has holiday sidequests. Content lives in `data/holiday.js`; dates and sources are in [`docs/holiday-routes.md`](docs/holiday-routes.md).
+
 ## Data model
 
 Three tables (`supabase/schema.sql`): `profiles`, `plans`, `messages`. Static content stays in `data/catalog.js`.

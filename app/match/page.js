@@ -3,7 +3,7 @@ import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { listPool, createPlan, sendMessage, isSeed } from '@/lib/db';
 import { findBestFit, fmtTime, fmtHour } from '@/lib/match';
-import { coreById, dayLabel } from '@/lib/plan';
+import { coreById, dayLabel, corePrice } from '@/lib/plan';
 import { SEED_PROFILES, INTEREST_GROUPS } from '@/data/catalog';
 const ITEM_LABEL = Object.fromEntries(INTEREST_GROUPS.flatMap(g => g.items.map(i => [i.id, i.label.toLowerCase()])));
 import MapCanvas from '@/components/MapCanvas';
@@ -96,7 +96,7 @@ export default function Match() {
           </div>
 
           <button className="ticket rise" style={{ textAlign: 'left', animationDelay: '.12s', marginTop: 6 }} onClick={seePlan}>
-            <span className="sticker" style={{ left: 12 }}>BEST FIT · YOUR CORE PLAN</span>
+            <span className="sticker" style={{ left: 12, background: core.holiday ? '#FFE1DC' : undefined }}>{core.holiday ? '🎄 HOLIDAY · YOUR CORE PLAN' : 'BEST FIT · YOUR CORE PLAN'}</span>
             <div style={{ padding: '22px 14px 14px', display: 'flex', flexDirection: 'column', gap: 8 }}>
               <div style={{ display: 'flex', gap: 10 }}>
                 <span className="tile" style={{ background: '#fff', border: '1.5px solid #24203A' }}><Icon name="target" size={16} color="#6B4DE0" /></span>
@@ -106,11 +106,12 @@ export default function Match() {
                 </div>
               </div>
               <span style={{ fontSize: 12, color: '#4F4866', lineHeight: 1.4 }}>Why this one: {m.why}</span>
+              {core.holiday && <span style={{ fontSize: 11, fontWeight: 700, color: '#E2483D' }}>🎄 {core.season}</span>}
               <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
                 {core.perks.map(x => <span key={x} className="tag" style={{ background: '#DDF5E6', fontSize: 9.5 }}>{x.toUpperCase()}</span>)}
               </div>
             </div>
-            <div className="stub"><b>${core.price}</b><span className="label" style={{ color: '#24203A', fontSize: 10 }}>Admit 2</span></div>
+            <div className="stub"><b style={{ fontSize: corePrice(core).length > 4 ? 15 : 22 }}>{corePrice(core)}</b><span className="label" style={{ color: '#24203A', fontSize: 10 }}>{core.price ? 'Admit 2' : 'for two'}</span></div>
           </button>
           <span className="sub" style={{ fontSize: 12, textAlign: 'center' }}>Tap the ticket to see the plan</span>
         </div>
@@ -131,7 +132,7 @@ function Searching({ tick, profile }) {
       <h1 className="h1" style={{ fontSize: 34 }}>Finding your <i>best fit</i>…</h1>
       <span className="sub">{lines[Math.min(lines.length - 1, Math.floor(tick / 6))]}</span>
       <div style={{ position: 'relative' }}>
-        <MapCanvas area={profile.area} height={260} markers={[]} />
+        <MapCanvas area={profile.area} height={260} markers={[]} region={profile.region} />
         {faces.map((f, i) => {
           const lit = Math.floor(tick / 3) % faces.length === i;
           const s = 260 / 206, offX = (358 * s - 358) / 2; // map uses "slice" scaling

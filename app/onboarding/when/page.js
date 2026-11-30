@@ -1,7 +1,7 @@
 'use client';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
-import { DAYS, DEFAULT_AREA } from '@/data/catalog';
+import { DAYS, DEFAULT_AREA, REGIONS } from '@/data/catalog';
 import { saveProfile } from '@/lib/db';
 import { fmtHour } from '@/lib/match';
 import MapCanvas from '@/components/MapCanvas';
@@ -16,6 +16,7 @@ const PAY = [
 export default function When() {
   const router = useRouter();
   const { loading, user, profile } = useMe({ needProfile: false });
+  const [region, setRegion] = useState('brooklyn');
   const [area, setArea] = useState(DEFAULT_AREA);
   const [days, setDays] = useState(['sat', 'sun']);
   const [start, setStart] = useState(16);
@@ -25,6 +26,7 @@ export default function When() {
 
   useEffect(() => {
     if (!profile) return;
+    if (profile.region) setRegion(profile.region);
     if (profile.area) setArea(profile.area);
     if (profile.days?.length) setDays(profile.days);
     if (profile.start != null) setStart(profile.start);
@@ -38,7 +40,7 @@ export default function When() {
   const toggleDay = d => setDays(x => x.includes(d) ? x.filter(y => y !== d) : [...x, d]);
 
   const save = async () => {
-    await saveProfile({ id: user.id, area, days, start, end, pay });
+    await saveProfile({ id: user.id, region, area, days, start, end, pay });
     router.push(editing ? '/home' : '/match');
   };
 
@@ -51,7 +53,16 @@ export default function When() {
           <h1 className="h1" style={{ fontSize: 34 }}>Where &amp; when <i>works</i>?</h1>
         </div>
         <div className="body" style={{ gap: 10, paddingBottom: 16 }}>
-          <MapCanvas area={area} onChange={setArea} />
+          <div style={{ display: 'flex', gap: 6 }}>
+            {Object.values(REGIONS).map(r => (
+              <button key={r.id} className={'chip' + (region === r.id ? ' on' : '')} style={{ flex: 1, justifyContent: 'center', background: region === r.id ? (r.holiday ? '#FFE1DC' : '#DCEEFF') : '#fff' }}
+                onClick={() => { setRegion(r.id); setArea(r.area); }}>
+                {r.holiday ? '🎄 ' : ''}{r.label}
+              </button>
+            ))}
+          </div>
+          <MapCanvas area={area} onChange={setArea} region={region} />
+          {region === 'midtown' && <span className="sub" style={{ fontSize: 12, marginTop: -4 }}>Holiday season: the Rockefeller tree, Bryant Park, the Fifth Ave windows, Wollman, Grand Central and more.</span>}
 
           <div className="card" style={{ padding: 14, display: 'flex', flexDirection: 'column', gap: 12 }}>
             <div style={{ display: 'flex', justifyContent: 'space-between' }}>
