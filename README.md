@@ -66,6 +66,12 @@ In *Where & when*, pick **🎄 Midtown** (Rockefeller rink + tree, Top of the Ro
 
 Three tables (`supabase/schema.sql`): `profiles`, `plans`, `messages`. Static content stays in `data/catalog.js`.
 
+## User journey → code map
+
+![User journey](docs/user-journey.png)
+
+Every screen with its URL path and the file to edit.
+
 ## Launch: waitlist + pilot (Dec 2026)
 
 - **Public sign-ups** (QR at Maker Day → `/?src=makerday4`) finish onboarding and land on `/waitlist`: "matching isn't open yet, we'll email you after Dec 8". Each sign-up is a row in the `waitlist` table with their Google email and where they came from (`source`).
