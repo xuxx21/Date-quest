@@ -14,7 +14,7 @@ const PAY = { treat: "I'll treat", split: 'Split it', either: "Either's fine" };
 
 export default function Me() {
   const router = useRouter();
-  const { loading, user, profile } = useMe();
+  const { loading, user, profile } = useMe({ gate: false });
   const [nights, setNights] = useState([]);
   useEffect(() => {
     if (!user) return;

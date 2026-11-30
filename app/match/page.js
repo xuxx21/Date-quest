@@ -1,7 +1,7 @@
 'use client';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Suspense, useEffect, useState } from 'react';
-import { listPool, createPlan, sendMessage, isSeed, getProfile, listMyPlans } from '@/lib/db';
+import { listPool, createPlan, sendMessage, isSeed, getProfile, listMyPlans, DEMO } from '@/lib/db';
 import { findBestFit, fmtTime, fmtHour } from '@/lib/match';
 import { coreById, dayLabel, corePrice } from '@/lib/plan';
 import { SEED_PROFILES, INTEREST_GROUPS } from '@/data/catalog';
@@ -16,7 +16,7 @@ export default function MatchPage() {
 function Match() {
   const router = useRouter();
   const withId = useSearchParams().get('with'); // couple / friend mode: plan with your linked person
-  const { loading, user, profile } = useMe();
+  const { loading, user, profile, access } = useMe();
   const [result, setResult] = useState(null);
   const [phase, setPhase] = useState('searching');
   const [skip, setSkip] = useState([]);
@@ -35,7 +35,9 @@ function Match() {
         r = them ? findBestFit({ ...profile, id: user.id }, [{ ...them, x: them.x ?? 180, y: them.y ?? 130 }], { exclude: before }) : { match: null };
         if (r.match) r.match.yourPerson = true;
       } else {
-        const pool = (await listPool(user.id)).filter(p => !skip.includes(p.id));
+        // Pre-made profiles (Maya etc.) are only for demos and the pilot — never for real public matching.
+        const seedsOk = DEMO || access?.pilot;
+        const pool = (await listPool(user.id)).filter(p => !skip.includes(p.id) && (seedsOk || !isSeed(p.id)));
         r = findBestFit({ ...profile, id: user.id }, pool);
       }
       setTimeout(() => { if (alive) { setResult(r); setPhase('found'); } }, skip.length ? 1200 : 2600);

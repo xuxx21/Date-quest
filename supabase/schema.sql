@@ -100,3 +100,71 @@ alter table public.profiles add column if not exists region text default 'brookl
 
 -- ===== Couple / friend mode: link two accounts =====
 alter table public.profiles add column if not exists partner_id text;  -- linked person's id, or 'none' after unlinking
+
+-- ===== Launch: waitlist, pilot invite codes, matching switch (run once) =====
+-- Everyone who finishes onboarding lands on the waitlist (with their Google email) until matching opens.
+create table if not exists public.waitlist (
+  user_id uuid primary key references auth.users on delete cascade default auth.uid(),
+  email text, name text, region text, source text,
+  created_at timestamptz default now(),
+  notified_at timestamptz
+);
+alter table public.waitlist enable row level security;
+drop policy if exists "waitlist own" on public.waitlist;
+create policy "waitlist own" on public.waitlist for all to authenticated using (user_id = auth.uid()) with check (user_id = auth.uid());
+grant select, insert, update on public.waitlist to authenticated;
+
+-- Pilot testers get in before matching opens. Only the functions below can grant this.
+create table if not exists public.pilot_access (
+  user_id uuid primary key references auth.users on delete cascade,
+  code text, created_at timestamptz default now()
+);
+alter table public.pilot_access enable row level security;
+drop policy if exists "pilot read own" on public.pilot_access;
+create policy "pilot read own" on public.pilot_access for select to authenticated using (user_id = auth.uid());
+grant select on public.pilot_access to authenticated;
+
+-- Invite codes: no policies, so nobody can read or change them through the API.
+create table if not exists public.invite_codes (
+  code text primary key, max_uses int default 2, uses int default 0, active boolean default true, note text
+);
+alter table public.invite_codes enable row level security;
+
+-- Global switches the team flips in the Table Editor.
+create table if not exists public.app_settings (key text primary key, value jsonb);
+alter table public.app_settings enable row level security;
+drop policy if exists "settings read" on public.app_settings;
+create policy "settings read" on public.app_settings for select using (true);
+grant select on public.app_settings to anon, authenticated;
+insert into public.app_settings (key, value) values ('matching_open', 'false') on conflict (key) do nothing;
+
+create or replace function public.redeem_invite(p_code text) returns boolean
+language plpgsql security definer set search_path = public as $$
+declare hit text;
+begin
+  if auth.uid() is null then return false; end if;
+  if exists (select 1 from pilot_access where user_id = auth.uid()) then return true; end if;
+  update invite_codes set uses = uses + 1
+    where upper(code) = upper(trim(p_code)) and active and uses < max_uses
+    returning code into hit;
+  if hit is null then return false; end if;
+  insert into pilot_access (user_id, code) values (auth.uid(), hit) on conflict do nothing;
+  return true;
+end $$;
+
+-- Someone who opens a pilot tester's invite link joins the pilot too.
+create or replace function public.join_partner_pilot(p_partner uuid) returns boolean
+language plpgsql security definer set search_path = public as $$
+begin
+  if auth.uid() is null then return false; end if;
+  if exists (select 1 from pilot_access where user_id = p_partner) then
+    insert into pilot_access (user_id, code) values (auth.uid(), 'partner') on conflict do nothing;
+    return true;
+  end if;
+  return false;
+end $$;
+
+revoke all on function public.redeem_invite(text) from public;
+revoke all on function public.join_partner_pilot(uuid) from public;
+grant execute on function public.redeem_invite(text) to authenticated;
+grant execute on function public.join_partner_pilot(uuid) to authenticated;

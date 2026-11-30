@@ -2,7 +2,7 @@
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { DAYS, DEFAULT_AREA, REGIONS } from '@/data/catalog';
-import { saveProfile } from '@/lib/db';
+import { saveProfile, joinWaitlist } from '@/lib/db';
 import { fmtHour } from '@/lib/match';
 import MapCanvas from '@/components/MapCanvas';
 import { Icon, Steps, Back, useMe, DemoBanner } from '@/components/ui';
@@ -41,6 +41,7 @@ export default function When() {
 
   const save = async () => {
     await saveProfile({ id: user.id, region, area, days, start, end, pay });
+    await joinWaitlist({ user_id: user.id, email: user.email, name: user.name, region, source: sessionStorage.getItem('dq:src') || 'direct' }).catch(() => {});
     const invite = typeof window !== 'undefined' && sessionStorage.getItem('dq:invite');
     if (invite && !editing) { sessionStorage.removeItem('dq:invite'); return router.push(`/pair/${invite}`); }
     router.push(editing ? '/home' : '/match');
@@ -70,7 +71,7 @@ export default function When() {
           <div className="card" style={{ padding: 14, display: 'flex', flexDirection: 'column', gap: 12 }}>
             <div style={{ display: 'flex', justifyContent: 'space-between' }}>
               <span style={{ fontSize: 14, fontWeight: 800 }}>When you're free</span>
-              <span className="sub" style={{ fontSize: 12 }}>a window, not a time</span>
+              <span className="sub" style={{ fontSize: 12 }}>winter break · Dec 20 – Jan 24</span>
             </div>
             <div style={{ display: 'flex', gap: 6 }}>
               {DAYS.map(d => (

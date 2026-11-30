@@ -2,7 +2,7 @@
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
-import { DEMO, getUser, getProfile } from '@/lib/db';
+import { DEMO, getUser, getProfile, getAccess } from '@/lib/db';
 
 // ---------- icons (stroke icons from the mockup) ----------
 const P = {
@@ -95,7 +95,8 @@ export function Steps({ n, of }) {
 }
 
 // Loads the signed-in user + profile; sends them to login / onboarding if needed.
-export function useMe({ needProfile = true } = {}) {
+// gate: send people to the waitlist until matching opens (unless they're in the pilot).
+export function useMe({ needProfile = true, gate = true } = {}) {
   const router = useRouter();
   const [state, setState] = useState({ loading: true, user: null, profile: null });
   useEffect(() => {
@@ -106,7 +107,9 @@ export function useMe({ needProfile = true } = {}) {
       if (!user) return router.replace('/login');
       const profile = await getProfile(user.id);
       if (needProfile && !profile?.days?.length) return router.replace(profile?.interests?.length ? '/onboarding/when' : '/onboarding/interests');
-      setState({ loading: false, user, profile });
+      const access = await getAccess(user.id);
+      if (needProfile && gate && !access.open && !access.pilot) return router.replace('/waitlist');
+      setState({ loading: false, user, profile, access });
     })();
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
   return state;

@@ -8,6 +8,8 @@ export default function Index() {
   const router = useRouter();
   useEffect(() => {
     (async () => {
+      const src = new URLSearchParams(window.location.search).get('src');
+      if (src) sessionStorage.setItem('dq:src', src);
       const user = await getUser();
       if (!user) return router.replace('/login');
       const p = await getProfile(user.id);

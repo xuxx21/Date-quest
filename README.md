@@ -65,3 +65,23 @@ In *Where & when*, pick **🎄 Midtown** (Rockefeller rink + tree, Top of the Ro
 ## Data model
 
 Three tables (`supabase/schema.sql`): `profiles`, `plans`, `messages`. Static content stays in `data/catalog.js`.
+
+## Launch: waitlist + pilot (Dec 2026)
+
+- **Public sign-ups** (QR at Maker Day → `/?src=makerday4`) finish onboarding and land on `/waitlist`: "matching isn't open yet, we'll email you after Dec 8". Each sign-up is a row in the `waitlist` table with their Google email and where they came from (`source`).
+- **Pilot testers** type an invite code on the waitlist screen and get the full app now. If a pilot tester sends their partner the "link accounts" invite, the partner is let in automatically. Codes live in `invite_codes` (Table Editor) — set `active = false` to turn one off.
+- Public users are never matched with the demo profiles (Maya etc.); only pilot testers and demo mode see them.
+- Dates run over Cornell winter break, **Dec 20 – Jan 24**.
+
+Team SQL (Supabase → SQL Editor):
+
+```sql
+-- who to email
+select email, name, region, source, created_at from waitlist where notified_at is null order by created_at;
+-- mark them emailed
+update waitlist set notified_at = now() where notified_at is null;
+-- open matching for everyone
+update app_settings set value = 'true' where key = 'matching_open';
+-- sign-ups by source
+select source, count(*) from waitlist group by source;
+```

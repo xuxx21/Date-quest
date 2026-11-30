@@ -1,7 +1,7 @@
 'use client';
 import { useParams, useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
-import { getProfile, saveProfile } from '@/lib/db';
+import { getProfile, saveProfile, joinPartnerPilot } from '@/lib/db';
 import { Avatar, useMe, DemoBanner } from '@/components/ui';
 
 // Invite link: /pair/<inviter's user id>. Opening it links the two accounts (couple / friend mode).
@@ -9,7 +9,7 @@ import { Avatar, useMe, DemoBanner } from '@/components/ui';
 export default function Pair() {
   const { id } = useParams();
   const router = useRouter();
-  const { loading, user, profile } = useMe();
+  const { loading, user, profile } = useMe({ gate: false });
   const [state, setState] = useState({ status: 'loading' });
 
   useEffect(() => {
@@ -20,6 +20,7 @@ export default function Pair() {
       if (!inviter?.interests?.length || !inviter?.days?.length) return setState({ status: 'missing' });
       // Link the two accounts (works whether or not this person was already signed up), then plan the first date.
       await saveProfile({ id: user.id, partnerId: id });
+      await joinPartnerPilot(id).catch(() => {});
       router.replace(`/match?with=${id}`);
     })();
   }, [user]); // eslint-disable-line react-hooks/exhaustive-deps
