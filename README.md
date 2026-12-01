@@ -72,6 +72,11 @@ Three tables (`supabase/schema.sql`): `profiles`, `plans`, `messages`. Static co
 
 Every screen with its URL path and the file to edit.
 
+## Route library
+
+All date routes, sidequests and quest cards live in code: `data/catalog.js` (Brooklyn demo routes, interest tags), `data/holiday.js` (real NYC winter events) and `data/quests.js` (quest cards).
+[`docs/route-library.csv`](docs/route-library.csv) is a read-only snapshot of all of them in one table (GitHub shows it as a sortable table). To suggest changes, use the team's shared route sheet, or edit the data files directly.
+
 ## Launch: waitlist + pilot (Dec 2026)
 
 - **Public sign-ups** (QR at Maker Day → `/?src=makerday4`) finish onboarding and land on `/waitlist`: "matching isn't open yet, we'll email you after Dec 8". Each sign-up is a row in the `waitlist` table with their Google email and where they came from (`source`).
