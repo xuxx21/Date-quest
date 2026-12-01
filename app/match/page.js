@@ -7,7 +7,7 @@ import { coreById, dayLabel, corePrice } from '@/lib/plan';
 import { SEED_PROFILES, INTEREST_GROUPS } from '@/data/catalog';
 const ITEM_LABEL = Object.fromEntries(INTEREST_GROUPS.flatMap(g => g.items.map(i => [i.id, i.label.toLowerCase()])));
 import MapCanvas from '@/components/MapCanvas';
-import { Icon, Avatar, useMe, DemoBanner } from '@/components/ui';
+import { Icon, Avatar, useMe, DemoBanner, Back } from '@/components/ui';
 
 export default function MatchPage() {
   return <Suspense fallback={<div className="screen" />}><Match /></Suspense>;
@@ -79,7 +79,7 @@ function Match() {
         <DemoBanner />
         <div className="pad" style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
           <div className="topbar">
-            <span className="brand">Date Quest</span>
+            <Back href="/home" />
             <span className="chip" style={{ height: 30, fontSize: 12 }}><Icon name="clock" size={13} color="#E23B2A" />{dayLabel(m.day)} · {fmtHour(profile.start)}–{fmtHour(profile.end)}</span>
           </div>
           <h1 className="h1">{m.yourPerson ? <>Your next date, <i>{m.dayLong}</i></> : <>Your best fit for <i>{m.dayLong}</i></>}</h1>
@@ -132,7 +132,7 @@ function Match() {
         </div>
       </div>
       <div className="bottom">
-        {!m.yourPerson && <button className="iconbtn" style={{ width: 52, height: 52, borderRadius: 26 }} aria-label="Someone else" onClick={() => setSkip(s => [...s, p.id])}><Icon name="close" /></button>}
+        {!m.yourPerson && <button className="btn ghost" style={{ flex: 'none', padding: '0 16px', fontSize: 15 }} onClick={() => setSkip(s => [...s, p.id])}>Someone else</button>}
         <button className="btn primary" onClick={seePlan} disabled={busy}>{busy ? 'Saving…' : 'See the plan'}</button>
       </div>
     </>

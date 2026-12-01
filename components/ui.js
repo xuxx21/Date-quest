@@ -47,16 +47,26 @@ export function Avatar({ person, size = 56 }) {
   const look = LOOKS[person.avatar];
   if (!look)
     return <span style={{ flex: 'none', width: size, height: size, borderRadius: size / 2, background: '#FFE98F', border: '2px solid #fff', fontSize: size * 0.42, fontWeight: 800, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>{(person.name || '?')[0]}</span>;
+  // Storybook-style portrait: brown ink outlines, soft fills, knit sweater, rosy cheeks.
+  const INK = '#4A2E2A', SKIN = '#FFEBDD';
+  const sweaters = { '#FFD9E3': '#FF8FB0', '#D3F0C6': '#8FD07A', '#D3EBFF': '#8EC5F0', '#FFEB99': '#FFC93C' };
+  const sw = sweaters[look.bg] || '#FFB8CB';
   return (
-    <span style={{ flex: 'none', width: size, height: size, borderRadius: size / 2, background: look.bg, overflow: 'hidden', display: 'flex', alignItems: 'flex-end', justifyContent: 'center' }}>
+    <span style={{ flex: 'none', width: size, height: size, borderRadius: size / 2, background: look.bg, overflow: 'hidden', display: 'flex', alignItems: 'flex-end', justifyContent: 'center', boxShadow: `inset 0 0 0 ${Math.max(1, size / 40)}px ${INK}33` }}>
       <svg width={size} height={size} viewBox="0 0 100 100" aria-hidden="true">
-        {!look.short && <path d="M24 60 C20 32 33 16 50 16 C67 16 80 32 76 60 C75 72 70 78 63 78 L37 78 C30 78 25 72 24 60Z" fill={look.hair} />}
-        <rect x="44" y="66" width="12" height="18" fill="#FFF4EC" />
-        <path d="M24 104 C24 88 35 82 50 82 C65 82 76 88 76 104Z" fill="#FFFFFF" stroke="#3A1F1C" strokeWidth="3" />
-        <ellipse cx="50" cy="50" rx="19" ry="22" fill="#FFF4EC" stroke="#3A1F1C" strokeWidth="3" />
-        <path d={look.short ? 'M31 44 C31 30 42 26 50 27 C60 26 69 31 69 44 C64 38 57 36 50 37 C44 36 37 38 31 44Z' : 'M31 46 C32 33 41 27 50 28 C59 27 68 33 69 46 C63 41 57 37 50 39 C46 37 38 41 31 46Z'} fill={look.hair} />
-        <path d="M40 53 q3.5 -3.5 7 0 M53 53 q3.5 -3.5 7 0 M45 62 q5 5 10 0" stroke="#3A1F1C" strokeWidth="3" fill="none" strokeLinecap="round" />
-        <circle cx="39" cy="60" r="3.5" fill="#FF8FB0" opacity="0.45" /><circle cx="61" cy="60" r="3.5" fill="#FF8FB0" opacity="0.45" />
+        <g strokeLinecap="round" strokeLinejoin="round">
+          {!look.short && <path d="M25 60 C20 32 33 15 50 15 C67 15 80 32 75 60 C74 72 69 79 62 79 L38 79 C31 79 26 72 25 60Z" fill={look.hair} stroke={INK} strokeWidth="2.4" />}
+          <path d="M44 66 h12 v18 h-12 Z" fill={SKIN} stroke={INK} strokeWidth="2.4" />
+          <path d="M20 106 C20 89 33 81 50 81 C67 81 80 89 80 106Z" fill={sw} stroke={INK} strokeWidth="2.6" />
+          <path d="M40 82 C43 88 57 88 60 82" fill="none" stroke={INK} strokeWidth="2" />
+          {[30, 42, 54, 66].map(x => <path key={x} d={`M${x} 95 l3 -3 l3 3`} fill="none" stroke="#FFFDF7" strokeWidth="2" />)}
+          <ellipse cx="50" cy="50" rx="19" ry="21.5" fill={SKIN} stroke={INK} strokeWidth="2.6" />
+          <path d={look.short ? 'M30 45 C29 30 41 25 50 26 C61 25 71 31 70 45 C65 38 58 35 50 37 C43 35 35 38 30 45Z' : 'M30 47 C31 33 40 26 50 27 C60 26 69 33 70 47 C64 41 58 36 50 38 C45 36 37 40 30 47Z'} fill={look.hair} stroke={INK} strokeWidth="2.4" />
+          <path d="M40 53 q3.5 -3.5 7 0 M53 53 q3.5 -3.5 7 0" stroke={INK} strokeWidth="2.6" fill="none" />
+          <path d="M45 61 q5 5 10 0" stroke={INK} strokeWidth="2.4" fill="none" />
+          <circle cx="38.5" cy="60" r="4" fill="#FF8FB0" opacity="0.6" /><circle cx="61.5" cy="60" r="4" fill="#FF8FB0" opacity="0.6" />
+          <path d="M84 12 C84.6 18 85.4 18.8 91 19.5 C85.4 20.2 84.6 21 84 27 C83.4 21 82.6 20.2 77 19.5 C82.6 18.8 83.4 18 84 12 Z" fill="#FFD23F" stroke={INK} strokeWidth="1.4" />
+        </g>
       </svg>
     </span>
   );
