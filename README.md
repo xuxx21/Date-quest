@@ -74,8 +74,23 @@ Every screen with its URL path and the file to edit.
 
 ## Route library
 
-All date routes, sidequests and quest cards live in code: `data/catalog.js` (Brooklyn demo routes, interest tags), `data/holiday.js` (real NYC winter events) and `data/quests.js` (quest cards).
-[`docs/route-library.csv`](docs/route-library.csv) is a read-only snapshot of all of them in one table (GitHub shows it as a sortable table). To suggest changes, use the team's shared route sheet, or edit the data files directly.
+Every main date, sidequest and quest card in the app comes from three files:
+
+| File | What's in it |
+| --- | --- |
+| `data/holiday.js` | Real NYC winter events (Midtown, All NYC, some North Brooklyn): dates, prices, ticket links, rewards |
+| `data/catalog.js` | Made-up Brooklyn demo routes, interest tags, regions, demo people |
+| `data/quests.js` | The 3 quest cards (secret / pick / dare) for each sidequest |
+
+**See everything in one table:** [`docs/route-library.csv`](docs/route-library.csv). GitHub shows it as a searchable table. It's generated from the files above, so don't edit it by hand.
+
+**Suggest a change (no code):** mark it in the team's shared route sheet: https://claude.ai/artifact/WUvMMmvnrWwZ4yCQv8qzL4
+Set *Your call* to Edit / Remove / New and write `your name: what to change` under *Suggestion*. New routes go at the bottom with the official link and dates.
+
+**Make the change (code):**
+1. Edit the entry in `data/holiday.js` (or `catalog.js` / `quests.js`). Copy an existing entry as a template; `region` decides which map it shows on, `tags` must use the interest ids from `catalog.js`.
+2. Run `npm run routes` to refresh `docs/route-library.csv`.
+3. Commit both files. Vercel redeploys automatically.
 
 ## Launch: waitlist + pilot (Dec 2026)
 
