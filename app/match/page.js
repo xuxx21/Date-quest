@@ -114,7 +114,7 @@ function Match() {
             <span className="sticker" style={{ left: 12, background: core.holiday ? '#FFD9E3' : undefined }}>{core.holiday ? '🎄 HOLIDAY · YOUR CORE PLAN' : 'BEST FIT · YOUR CORE PLAN'}</span>
             <div style={{ padding: '22px 14px 14px', display: 'flex', flexDirection: 'column', gap: 8 }}>
               <div style={{ display: 'flex', gap: 10 }}>
-                <span className="tile" style={{ background: '#FFFDF7', border: '1.5px solid #3A1F1C' }}><Icon name="target" size={16} color="#2E8B3E" /></span>
+                <span className="tile" style={{ background: '#FFFDF7', border: '1.5px solid #E23B2A' }}><Icon name="target" size={16} color="#2E8B3E" /></span>
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
                   <span style={{ fontSize: 16, fontWeight: 800, lineHeight: 1.15 }}>{core.name}</span>
                   <span className="sub" style={{ fontSize: 12 }}>{dayLabel(m.day)} {fmtTime(m.start)}–{fmtTime(m.start + core.mins / 60)} · fits both your windows</span>

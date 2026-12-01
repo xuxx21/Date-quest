@@ -39,7 +39,7 @@ export default function Login() {
         </p>
       </div>
       <div className="bottom" style={{ flexDirection: 'column', background: 'none' }}>
-        <button className="btn ghost" style={{ flex: 'none', border: '1.5px solid #3A1F1C' }} onClick={go} disabled={busy}>
+        <button className="btn ghost" style={{ flex: 'none', border: '1.5px solid #E23B2A' }} onClick={go} disabled={busy}>
           <GoogleG />{busy ? 'Opening Google…' : 'Continue with Google'}
         </button>
         <span className="sub" style={{ textAlign: 'center', fontSize: 11 }}>

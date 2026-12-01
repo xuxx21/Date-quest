@@ -82,7 +82,7 @@ export default function Waitlist() {
           <div style={{ display: 'flex', gap: 8 }}>
             <input value={code} onChange={e => { setCode(e.target.value.toUpperCase()); setStatus(null); }} onKeyDown={e => e.key === 'Enter' && code && redeem()}
               placeholder="XMAS-XXXX" autoCapitalize="characters"
-              style={{ flex: 1, height: 44, borderRadius: 14, border: `1.5px solid ${status === 'bad' ? '#E23B2A' : '#3A1F1C'}`, padding: '0 14px', fontSize: 15, fontWeight: 700, letterSpacing: '.04em', outline: 'none', background: '#FFFDF7' }} />
+              style={{ flex: 1, height: 44, borderRadius: 8, border: `1.5px solid ${status === 'bad' ? '#E23B2A' : '#3A1F1C'}`, padding: '0 14px', fontSize: 15, fontWeight: 700, letterSpacing: '.04em', outline: 'none', background: '#FFFDF7' }} />
             <button className="btn dark sm" style={{ flex: 'none', height: 44, padding: '0 16px' }} disabled={!code || status === 'checking'} onClick={redeem}>
               {status === 'checking' ? '…' : 'Unlock'}
             </button>

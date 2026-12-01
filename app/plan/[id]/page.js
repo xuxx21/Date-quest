@@ -84,7 +84,7 @@ export default function Plan() {
           <div className="ticket" style={{ gridTemplateColumns: '1fr 84px', marginTop: 6 }}>
             <span className="sticker" style={{ left: 12, background: '#FFD23F' }}>CORE · {core.mins} MIN</span>
             <div style={{ padding: '20px 14px 14px', display: 'flex', gap: 10, alignItems: 'center' }}>
-              <span className="tile" style={{ background: '#FFFDF7', border: '1.5px solid #3A1F1C' }}><Icon name="target" size={16} color="#2E8B3E" /></span>
+              <span className="tile" style={{ background: '#FFFDF7', border: '1.5px solid #E23B2A' }}><Icon name="target" size={16} color="#2E8B3E" /></span>
               <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
                 <span style={{ fontSize: 15, fontWeight: 800 }}>{core.venue}</span>
                 <span className="sub" style={{ fontSize: 12 }}>{fmtTime(plan.start)}–{v.endTime} · then you decide</span>
@@ -137,7 +137,7 @@ export default function Plan() {
 
       <div className="bottom" style={{ flexDirection: 'column' }}>
         {sq && !locked && (
-          <div className="rise" style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '10px 12px', borderRadius: 16, background: '#FFFDF7', border: '1px solid #F0DFC4' }}>
+          <div className="rise" style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '10px 12px', borderRadius: 6, background: '#FFFDF7', border: '1px solid #F0DFC4' }}>
             <Avatar person={partner} size={28} />
             {plan.sidequest_ok
               ? <><span style={{ flex: 1, fontSize: 13, fontWeight: 700 }}>You’re both in for {sq.name.toLowerCase()}</span>
@@ -145,11 +145,11 @@ export default function Plan() {
               : v.sqMine
                 ? <span style={{ flex: 1, fontSize: 13, fontWeight: 700, color: '#8A665C' }}>Waiting for {partner.name} to say yes…</span>
                 : <><span style={{ flex: 1, fontSize: 13, fontWeight: 700 }}>{partner.name} wants to add this</span>
-                    <button className="pill" style={{ background: '#3A1F1C', color: '#FFFDF7' }} onClick={() => agree(true)}>I’m in</button>
+                    <button className="pill" style={{ background: '#B8282A', color: '#FFFDF7' }} onClick={() => agree(true)}>I’m in</button>
                     <button className="pill" style={{ background: '#FFF1D9' }} onClick={() => agree(false)}>Not tonight</button></>}
           </div>
         )}
-        {locked && <span className="sys" style={{ alignSelf: 'stretch', justifyContent: 'center', borderRadius: 14, padding: 10 }}><Icon name="check" size={13} width={2.4} />{sq.name} added · quests start on the date</span>}
+        {locked && <span className="sys" style={{ alignSelf: 'stretch', justifyContent: 'center', borderRadius: 8, padding: 10 }}><Icon name="check" size={13} width={2.4} />{sq.name} added · quests start on the date</span>}
         {locked && <TicketBonus item={sq} planId={id} userId={user.id} claimed={claimed(sq)} onChange={refresh} />}
         <Link href={`/chat/${id}`} className="btn primary" style={{ flex: 'none' }}><Icon name="bolt" color="#fff" />Chat with {partner.name} · book core</Link>
       </div>

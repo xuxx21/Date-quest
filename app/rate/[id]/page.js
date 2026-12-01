@@ -54,7 +54,7 @@ export default function Rate() {
             <span style={{ display: 'flex' }}><Avatar person={user} size={36} /><span style={{ marginLeft: -8 }}><Avatar person={partner} size={36} /></span></span>
             <span className="tag" style={{ background: '#FFD23F', transform: 'rotate(2deg)' }}>QUEST COMPLETE · {qs.stamps} ★</span>
           </div>
-          <div style={{ display: 'flex', gap: 10, alignItems: 'center', padding: '12px 14px', borderRadius: 16, background: '#3A1F1C', color: '#FFFDF7' }}>
+          <div style={{ display: 'flex', gap: 10, alignItems: 'center', padding: '12px 14px', borderRadius: 6, background: '#B8282A', color: '#FFFDF7' }}>
             <Icon name="chat" color="#fff" />
             <div style={{ display: 'flex', flexDirection: 'column' }}>
               <span style={{ fontSize: 13, fontWeight: 800 }}>Ending the date closes your chat with {partner.name}</span>

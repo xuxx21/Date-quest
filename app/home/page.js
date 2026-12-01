@@ -84,7 +84,7 @@ export default function Home() {
           <span style={{ fontSize: 13, fontWeight: 800, marginTop: 4 }}>How it works</span>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 8 }}>
             {[['heart', '#FFD9E3', '1 · Set a date', 'Match + best-fit plan, then chat'], ['star', '#D3EBFF', '2 · On a date', 'Sidequests + live games'], ['user', '#D3F0C6', '3 · Me', 'Journal, rewards, privacy']].map(([ic, bg, t, d]) => (
-              <div key={t} className="card" style={{ padding: 10, display: 'flex', flexDirection: 'column', gap: 6, borderRadius: 16 }}>
+              <div key={t} className="card" style={{ padding: 10, display: 'flex', flexDirection: 'column', gap: 6, borderRadius: 6 }}>
                 <span className="tile" style={{ background: bg, width: 28, height: 28, borderRadius: 8 }}><Icon name={ic} size={13} /></span>
                 <span style={{ fontSize: 12, fontWeight: 800 }}>{t}</span>
                 <span className="sub" style={{ fontSize: 11 }}>{d}</span>

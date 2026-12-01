@@ -22,7 +22,7 @@ export default function TicketBonus({ item, planId, userId, claimed, onChange })
   };
 
   if (claimed) return (
-    <div className="rise" style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '12px 14px', borderRadius: 18, background: '#FFEB99', border: '1.5px solid #3A1F1C' }}>
+    <div className="rise" style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '12px 14px', borderRadius: 6, background: '#FFEB99', border: '1.5px solid #E23B2A' }}>
       <span style={{ fontSize: 26 }}>🍪</span>
       <div style={{ flex: 1, display: 'flex', flexDirection: 'column' }}>
         <span style={{ fontSize: 14, fontWeight: 800 }}>Free cookie unlocked</span>
@@ -33,7 +33,7 @@ export default function TicketBonus({ item, planId, userId, claimed, onChange })
   );
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 8, padding: '12px 14px', borderRadius: 18, background: '#FFFBEA', border: '1px dashed #E0C36A' }}>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 8, padding: '12px 14px', borderRadius: 6, background: '#FFFBEA', border: '1px dashed #E0C36A' }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
         <span style={{ fontSize: 22 }}>🍪</span>
         <span style={{ flex: 1, fontSize: 13, fontWeight: 700, lineHeight: 1.3 }}>Buy tickets on the official site through Date Quest → get a free cookie from us</span>

@@ -96,7 +96,7 @@ export default function When() {
             <span style={{ fontSize: 14, fontWeight: 800 }}>On a first date, you'd rather…</span>
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 6 }}>
               {PAY.map(p => (
-                <button key={p.id} onClick={() => setPay(p.id)} style={{ height: 64, borderRadius: 14, border: pay === p.id ? '1.5px solid #3A1F1C' : '1px solid #F0DFC4', background: pay === p.id ? '#FFD9E3' : '#FFFDF7', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 4, fontSize: 12, fontWeight: pay === p.id ? 800 : 600 }}>
+                <button key={p.id} onClick={() => setPay(p.id)} style={{ height: 64, borderRadius: 8, border: pay === p.id ? '1.5px solid #3A1F1C' : '1px solid #F0DFC4', background: pay === p.id ? '#FFD9E3' : '#FFFDF7', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 4, fontSize: 12, fontWeight: pay === p.id ? 800 : 600 }}>
                   <Icon name={p.icon} size={16} />{p.label}
                 </button>
               ))}

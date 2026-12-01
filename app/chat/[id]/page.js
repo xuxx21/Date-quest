@@ -85,7 +85,7 @@ export default function Chat() {
         <span className="pill" style={{ background: '#D3F0C6', fontSize: 11 }}>ID verified</span>
       </div>
 
-      <div style={{ margin: '10px 12px 0', padding: '12px 14px', borderRadius: 18, background: booked ? '#3A1F1C' : '#FFFDF7', color: booked ? '#FFFDF7' : '#3A1F1C', border: booked ? 'none' : '1px solid #F0DFC4', display: 'flex', alignItems: 'center', gap: 10 }}>
+      <div style={{ margin: '10px 12px 0', padding: '12px 14px', borderRadius: 6, background: booked ? '#B8282A' : '#FFFDF7', color: booked ? '#FFFDF7' : '#3A1F1C', border: booked ? 'none' : '1px solid #F0DFC4', display: 'flex', alignItems: 'center', gap: 10 }}>
         <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 2 }}>
           <span style={{ fontSize: 10, fontWeight: 800, letterSpacing: '.06em', color: booked ? '#FFD23F' : '#2E8B3E' }}>{v.when.toUpperCase()} · {core.venue.toUpperCase()}</span>
           <span style={{ fontSize: 13, fontWeight: 700 }}>{ended ? 'Date ended · chat closed' : plan.status === 'live' ? 'Live now · quests in the On a date tab' : booked ? 'Met up? Start the date to unlock quests' : 'Agree on who pays to book the core'}</span>
@@ -150,8 +150,8 @@ export default function Chat() {
         )}
         <div style={{ display: 'flex', gap: 8 }}>
           <input value={text} onChange={e => setText(e.target.value)} onKeyDown={e => e.key === 'Enter' && send()} placeholder={`Message ${partner.name}`}
-            style={{ flex: 1, height: 44, borderRadius: 22, border: '1px solid #F0DFC4', background: '#FFF1D9', padding: '0 16px', fontSize: 14, outline: 'none' }} />
-          <button onClick={send} aria-label="Send" style={{ width: 44, height: 44, borderRadius: 22, background: '#E23B2A', display: 'flex', alignItems: 'center', justifyContent: 'center' }}><Icon name="send" color="#fff" width={2.2} /></button>
+            style={{ flex: 1, height: 44, borderRadius: 6, border: '1px solid #F0DFC4', background: '#FFF1D9', padding: '0 16px', fontSize: 14, outline: 'none' }} />
+          <button onClick={send} aria-label="Send" style={{ width: 44, height: 44, borderRadius: 6, background: '#E23B2A', display: 'flex', alignItems: 'center', justifyContent: 'center' }}><Icon name="send" color="#fff" width={2.2} /></button>
         </div>
       </div>
       )}

@@ -53,7 +53,7 @@ export default function Me() {
           </div>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 8 }}>
             {[[nights.length, 'dates'], [nights.reduce((n, x) => n + x.qs.stamps, 0) + ' ★', 'stamps'], [nights.filter(x => x.qs.rewardUnlocked).length, 'rewards']].map(([n, l]) => (
-              <div key={l} className="card" style={{ padding: 12, borderRadius: 16, display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
+              <div key={l} className="card" style={{ padding: 12, borderRadius: 6, display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
                 <span style={{ fontSize: 20, fontWeight: 800 }}>{n}</span><span className="sub" style={{ fontSize: 11 }}>{l}</span>
               </div>
             ))}

@@ -102,7 +102,7 @@ export default function OnADate() {
                 <span className="sub" style={{ fontSize: 12 }}>🎁 Finish all {qs.quests.length} → {v.sq.reward.toLowerCase()}</span>
               </>
             ) : (
-              <Link href={`/plan/${plan.id}`} style={{ display: 'flex', gap: 10, alignItems: 'center', padding: 10, borderRadius: 14, background: '#FFF1D9' }}>
+              <Link href={`/plan/${plan.id}`} style={{ display: 'flex', gap: 10, alignItems: 'center', padding: 10, borderRadius: 8, background: '#FFF1D9' }}>
                 <span className="tile" style={{ width: 30, height: 30, background: '#FFEB99' }}><Icon name="plus" size={14} /></span>
                 <span style={{ flex: 1, fontSize: 13 }}><b>No sidequest yet.</b> Add one to get quest games and a reward.</span>
               </Link>
@@ -134,7 +134,7 @@ export default function OnADate() {
             route={[core, ...chosen]}
             markers={[{ ...core, core: true }, ...addons.map(a => ({ x: a.x, y: a.y, on: chosen.includes(a) }))]} />
           <div style={{ position: 'absolute', top: 52, left: 16, right: 16, display: 'flex', justifyContent: 'space-between' }}>
-            <span className="float" style={{ position: 'static', background: '#3A1F1C', color: '#FFFDF7', border: 'none', fontWeight: 800 }}>
+            <span className="float" style={{ position: 'static', background: '#B8282A', color: '#FFFDF7', border: 'none', fontWeight: 800 }}>
               <span style={{ width: 8, height: 8, borderRadius: 4, background: '#FF8FB0' }} />LIVE · {clock}
             </span>
             <span className="float" style={{ position: 'static', fontWeight: 800 }}>★ {qs.stamps} stamp{qs.stamps === 1 ? '' : 's'}</span>
@@ -148,24 +148,24 @@ export default function OnADate() {
               <span className="sub" style={{ fontSize: 12 }}>Core · {core.venue}</span>
               <span style={{ fontSize: 18, fontWeight: 800 }}>{left > 0 ? `${left} min left` : 'Core done · stay if it clicks'}</span>
             </div>
-            <button className="btn ghost sm" style={{ flex: 'none', padding: '0 14px', border: '1.5px solid #3A1F1C' }} onClick={() => router.push(`/rate/${plan.id}`)}>End date</button>
+            <button className="btn ghost sm" style={{ flex: 'none', padding: '0 14px', border: '1.5px solid #E23B2A' }} onClick={() => router.push(`/rate/${plan.id}`)}>End date</button>
           </div>
 
           {!(v.sq && plan.sidequest_paid) ? (!addons[0] ? null :
-            <Link href={`/plan/${plan.id}`} style={{ position: 'relative', borderRadius: 20, border: '1.5px solid #3A1F1C', background: '#FFEB99', padding: '22px 14px 14px', display: 'flex', flexDirection: 'column', gap: 8, marginTop: 6 }}>
+            <Link href={`/plan/${plan.id}`} style={{ position: 'relative', borderRadius: 6, border: '1.5px solid #E23B2A', background: '#FFEB99', padding: '22px 14px 14px', display: 'flex', flexDirection: 'column', gap: 8, marginTop: 6 }}>
               <span className="sticker" style={{ background: '#FFFDF7' }}>GOING WELL? ADD A SIDEQUEST</span>
               <span style={{ fontSize: 16, fontWeight: 800 }}>{addons[0]?.name}</span>
               <span className="sub" style={{ fontSize: 12, color: '#6B4740' }}>{addons[0]?.walkText} · quest games free for a limited time · 🎁 {addons[0]?.reward.toLowerCase()}</span>
             </Link>
           ) : !qs.started ? (
-            <div style={{ position: 'relative', borderRadius: 20, border: '1.5px solid #3A1F1C', background: '#D3EBFF', padding: '22px 14px 14px', display: 'flex', flexDirection: 'column', gap: 10, marginTop: 6 }}>
+            <div style={{ position: 'relative', borderRadius: 6, border: '1.5px solid #E23B2A', background: '#D3EBFF', padding: '22px 14px 14px', display: 'flex', flexDirection: 'column', gap: 10, marginTop: 6 }}>
               <span className="sticker" style={{ background: '#FFFDF7' }}>SIDEQUEST · QUESTS READY</span>
               <span style={{ fontSize: 16, fontWeight: 800 }}>{v.sq.name}</span>
               <span className="sub" style={{ fontSize: 12, color: '#6B4740' }}>{qs.quests.length} quest games inside · finish all → 🎁 {v.sq.reward.toLowerCase()}</span>
               <button className="btn dark sm" style={{ flex: 'none', height: 44 }} onClick={startSidequest}><Icon name="pin" color="#fff" size={14} />We’re here · start sidequest</button>
             </div>
           ) : shown ? (
-            <div className="rise" key={shown.id} style={{ position: 'relative', borderRadius: 20, border: '1.5px solid #3A1F1C', background: '#FFEB99', padding: '22px 14px 14px', display: 'flex', flexDirection: 'column', gap: 12, marginTop: 6 }}>
+            <div className="rise" key={shown.id} style={{ position: 'relative', borderRadius: 6, border: '1.5px solid #E23B2A', background: '#FFEB99', padding: '22px 14px 14px', display: 'flex', flexDirection: 'column', gap: 12, marginTop: 6 }}>
               <span className="sticker" style={{ background: '#FFFDF7' }}>QUEST {shownNo} OF {qs.quests.length} · {KIND_LABEL[shown.kind]}</span>
               <span style={{ fontSize: 17, fontWeight: 800, lineHeight: 1.25 }}>{shown.prompt}</span>
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
@@ -183,7 +183,7 @@ export default function OnADate() {
               <div className="stub"><b style={{ fontSize: 15 }}>{rewardCode(plan.id)}</b></div>
             </div>
           ) : (
-            <div style={{ borderRadius: 20, background: '#FFF1D9', padding: 16, display: 'flex', flexDirection: 'column', gap: 4 }}>
+            <div style={{ borderRadius: 6, background: '#FFF1D9', padding: 16, display: 'flex', flexDirection: 'column', gap: 4 }}>
               <span style={{ fontSize: 15, fontWeight: 800 }}>Quest pack done · ★ {qs.stamps}</span>
               <span className="sub" style={{ fontSize: 12 }}>You skipped some, so the reward stayed locked this time.</span>
             </div>
@@ -196,14 +196,14 @@ export default function OnADate() {
           )}
 
           {[core, v.sq].filter(it => it && qs.bonuses[it.id]?.[user.id]).map(it => (
-            <div key={it.id} style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '10px 12px', borderRadius: 16, background: '#FFFBEA', border: '1px dashed #E0C36A' }}>
+            <div key={it.id} style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '10px 12px', borderRadius: 6, background: '#FFFBEA', border: '1px dashed #E0C36A' }}>
               <span style={{ fontSize: 20 }}>🍪</span>
               <span style={{ flex: 1, fontSize: 12, fontWeight: 700 }}>Free cookie for your {it.short ?? it.name} tickets — show the team</span>
               <span className="tag" style={{ background: '#FFFDF7' }}>{cookieCode(plan.id, it.id, user.id)}</span>
             </div>
           ))}
 
-          <Link href={`/plan/${plan.id}`} style={{ display: 'flex', alignItems: 'center', gap: 12, padding: 12, borderRadius: 18, background: '#FFF1D9' }}>
+          <Link href={`/plan/${plan.id}`} style={{ display: 'flex', alignItems: 'center', gap: 12, padding: 12, borderRadius: 6, background: '#FFF1D9' }}>
             <span className="tile" style={{ background: '#FFD9E3' }}><Icon name="pin" size={15} /></span>
             <div style={{ flex: 1, display: 'flex', flexDirection: 'column' }}>
               <span style={{ fontSize: 14, fontWeight: 800 }}>{addons.length} sidequests nearby · quests free</span>

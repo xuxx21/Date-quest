@@ -71,7 +71,7 @@ function Quest() {
         <div className="pad" style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
           <div className="topbar">
             <Back href="/on-a-date" />
-            <span className="chip" style={{ background: '#3A1F1C', color: '#FFFDF7', border: 'none', height: 32, fontWeight: 800 }}>
+            <span className="chip" style={{ background: '#B8282A', color: '#FFFDF7', border: 'none', height: 32, fontWeight: 800 }}>
               <span style={{ width: 7, height: 7, borderRadius: 4, background: '#FF8FB0' }} />LIVE · Quest {n} of {qs.quests.length}
             </span>
             <span style={{ display: 'flex', gap: 3 }}>
@@ -93,7 +93,7 @@ function Quest() {
             {quest.kind === 'secret' && mine === undefined && (
               <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
                 <textarea value={draft} onChange={e => setDraft(e.target.value)} placeholder="Type your answer…" rows={2}
-                  style={{ font: 'inherit', fontSize: 15, padding: 12, borderRadius: 14, border: '1.5px solid #3A1F1C', resize: 'none', outline: 'none', background: '#FFFDF7' }} />
+                  style={{ font: 'inherit', fontSize: 15, padding: 12, borderRadius: 8, border: '1.5px solid #E23B2A', resize: 'none', outline: 'none', background: '#FFFDF7' }} />
                 <button className="btn dark sm" style={{ flex: 'none' }} disabled={!draft.trim()} onClick={() => lockIn(draft)}><Icon name="lock" color="#fff" size={13} />Lock in</button>
               </div>
             )}
@@ -139,7 +139,7 @@ function Quest() {
 
 function Row({ person, name, state, answer }) {
   return (
-    <div style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '10px 12px', borderRadius: 16, background: '#FFFDF7', border: state === 'locked' ? '1.5px solid #3A1F1C' : '1.5px dashed #E8D2AE' }}>
+    <div style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '10px 12px', borderRadius: 6, background: '#FFFDF7', border: state === 'locked' ? '1.5px solid #3A1F1C' : '1.5px dashed #E8D2AE' }}>
       <Avatar person={person} size={30} />
       <div style={{ flex: 1, display: 'flex', flexDirection: 'column' }}>
         <span style={{ fontSize: 14, fontWeight: 800 }}>{name}</span>
