@@ -168,3 +168,7 @@ revoke all on function public.redeem_invite(text) from public;
 revoke all on function public.join_partner_pilot(uuid) from public;
 grant execute on function public.redeem_invite(text) to authenticated;
 grant execute on function public.join_partner_pilot(uuid) to authenticated;
+
+-- ===== Gender + who you want to meet (run once; safe to run again) =====
+alter table public.profiles add column if not exists gender text;                 -- 'woman' | 'man' | 'nonbinary'
+alter table public.profiles add column if not exists seeking text[] default '{}'; -- genders this person wants to match with

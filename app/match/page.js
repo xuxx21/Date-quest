@@ -32,7 +32,7 @@ function Match() {
       if (withId) {
         const them = await getProfile(withId);
         const before = (await listMyPlans(user.id)).filter(p => p.user_a === withId || p.user_b === withId).map(p => p.core_id);
-        r = them ? findBestFit({ ...profile, id: user.id }, [{ ...them, x: them.x ?? 180, y: them.y ?? 130 }], { exclude: before }) : { match: null };
+        r = them ? findBestFit({ ...profile, id: user.id }, [{ ...them, x: them.x ?? 180, y: them.y ?? 130 }], { exclude: before, ignoreGender: true }) : { match: null };
         if (r.match) r.match.yourPerson = true;
       } else {
         // Pre-made profiles (Maya etc.) are only for demos and the pilot — never for real public matching.
