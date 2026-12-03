@@ -2,7 +2,7 @@
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { useEffect, useState } from 'react';
-import { getPlan, listMessages } from '@/lib/db';
+import { getPlan, listMessages, hasMutualRematch } from '@/lib/db';
 import { loadPlanView, dayLabel } from '@/lib/plan';
 import { questState } from '@/lib/quest';
 import { rewardCode } from '@/lib/quest';
@@ -18,6 +18,7 @@ export default function Journal() {
   const { loading, user } = useMe();
   const [v, setV] = useState(null);
   const [qs, setQs] = useState(null);
+  const [mutual, setMutual] = useState(false);
 
   useEffect(() => {
     if (!user) return;
@@ -28,6 +29,16 @@ export default function Journal() {
       setQs(questState(p, await listMessages(id), user.id, view.partnerId));
     })();
   }, [user, id]);
+  useEffect(() => {
+    if (!v || !user) return;
+    let active = true;
+    const check = () => hasMutualRematch(v.plan, user.id)
+      .then(value => { if (active) setMutual(value); })
+      .catch(() => { if (active) setMutual(false); });
+    check();
+    window.addEventListener('focus', check);
+    return () => { active = false; window.removeEventListener('focus', check); };
+  }, [user, v]);
   if (loading || !v || !qs) return <div className="screen" />;
 
   const { plan, core, partner } = v;
@@ -49,6 +60,11 @@ export default function Journal() {
           <span className="sub">{date} · {time} · with {partner.name} · {stops.join(' → ')}</span>
         </div>
         <div className="body" style={{ paddingBottom: 16 }}>
+          {mutual && <div className="card bold" style={{ padding: 14, display: 'grid', gap: 8 }}>
+            <strong>You both want to meet again.</strong>
+            <Link href="/home" className="btn primary">Back to Set a Date</Link>
+          </div>}
+          {plan.status === 'ended' && <Link href={`/rate/${id}`} className="btn ghost">After Date check-in</Link>}
           {played.length === 0 && <div className="card" style={{ padding: 16 }}><span className="sub">{v.sq ? 'No quests played this time.' : 'No sidequest this time. Add one to your next plan to get quest games and a reward.'}</span></div>}
           {qs.rewardUnlocked && (
             <div className="ticket" style={{ gridTemplateColumns: '1fr 96px', background: '#FFD23F', marginTop: 6 }}>

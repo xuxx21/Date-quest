@@ -2,7 +2,7 @@
 import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { getPlan, updatePlan, listMessages, sendMessage, subscribePlan, isSeed } from '@/lib/db';
+import { getPlan, updatePlan, listMessages, sendMessage, subscribePlan, isSeed, isDateChatClosed } from '@/lib/db';
 import { loadPlanView, corePrice } from '@/lib/plan';
 import { CHAT_KINDS } from '@/lib/quest';
 import { Icon, Avatar, Back, useMe, DemoBanner } from '@/components/ui';
@@ -17,11 +17,16 @@ export default function Chat() {
   const [msgs, setMsgs] = useState([]);
   const [text, setText] = useState('');
   const [typing, setTyping] = useState(false);
+  const [closed, setClosed] = useState(null);
+  const [sendError, setSendError] = useState('');
   const end = useRef(null);
 
   const refresh = useCallback(async () => {
     const p = await getPlan(id);
-    if (!p || !user) return;
+    if (!p || !user || ![p.user_a, p.user_b].includes(user.id)) return;
+    if (p.status === 'ended') {
+      setClosed(await isDateChatClosed(id).catch(() => null));
+    }
     setV(await loadPlanView(p, user.id));
     setMsgs(await listMessages(id));
   }, [id, user]);
@@ -67,16 +72,24 @@ export default function Chat() {
 
   const send = async () => {
     if (!text.trim()) return;
-    const body = text.trim(); setText('');
-    await say({ body });
-    botAnswer(() => sendMessage(id, { sender: v.partnerId, body: BOT_REPLIES[msgs.filter(m => m.sender === v.partnerId).length % BOT_REPLIES.length] }));
+    if (ended && closed !== false) return;
+    const body = text.trim();
+    setSendError('');
+    try {
+      await say({ body });
+      setText(current => current.trim() === body ? '' : current);
+      if (!ended) botAnswer(() => sendMessage(id, { sender: v.partnerId, body: BOT_REPLIES[msgs.filter(m => m.sender === v.partnerId).length % BOT_REPLIES.length] }));
+    } catch {
+      setSendError('Message could not be sent.');
+      refresh();
+    }
   };
 
   return (
     <>
       <DemoBanner />
       <div style={{ padding: '52px 16px 10px', display: 'flex', alignItems: 'center', gap: 10, background: '#FFFDF7', borderBottom: '1px solid #F0DFC4' }}>
-        <Back href="/home" />
+        <Back href={ended ? '/after-a-date' : '/home'} />
         <Avatar person={partner} size={42} />
         <div style={{ flex: 1, display: 'flex', flexDirection: 'column' }}>
           <span style={{ fontSize: 16, fontWeight: 800 }}>{partner.name}</span>
@@ -88,7 +101,7 @@ export default function Chat() {
       <div style={{ margin: '10px 12px 0', padding: '12px 14px', borderRadius: 6, background: booked ? '#B8282A' : '#FFFDF7', color: booked ? '#FFFDF7' : '#3A1F1C', border: booked ? 'none' : '1px solid #F0DFC4', display: 'flex', alignItems: 'center', gap: 10 }}>
         <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 2 }}>
           <span style={{ fontSize: 10, fontWeight: 800, letterSpacing: '.06em', color: booked ? '#FFD23F' : '#2E8B3E' }}>{v.when.toUpperCase()} · {core.venue.toUpperCase()}</span>
-          <span style={{ fontSize: 13, fontWeight: 700 }}>{ended ? 'Date ended · chat closed' : plan.status === 'live' ? 'Live now · quests in the On a date tab' : booked ? 'Met up? Start the date to unlock quests' : 'Agree on who pays to book the core'}</span>
+          <span style={{ fontSize: 13, fontWeight: 700 }}>{ended ? 'After the date' : plan.status === 'live' ? 'Live now · quests in the On a date tab' : booked ? 'Met up? Start the date to unlock quests' : 'Agree on who pays to book the core'}</span>
         </div>
         {ended
           ? <button onClick={() => router.push(`/journal/${id}`)} style={{ height: 34, padding: '0 14px', borderRadius: 999, background: '#FFFDF7', color: '#3A1F1C', fontSize: 12, fontWeight: 800 }}>Journal</button>
@@ -135,12 +148,13 @@ export default function Chat() {
         <span ref={end} />
       </div>
 
-      {ended ? (
+      {ended && closed !== false ? (
         <div style={{ padding: '14px 16px 28px', background: '#FFFDF7', borderTop: '1px solid #F0DFC4', textAlign: 'center' }} className="sub">
-          Chat reopens only if you both say “see again”.
+          {closed ? 'This conversation has ended.' : 'Messaging is unavailable. Refresh to try again.'}
         </div>
       ) : (
       <div style={{ padding: '8px 12px 24px', background: '#FFFDF7', borderTop: '1px solid #F0DFC4', display: 'flex', flexDirection: 'column', gap: 8 }}>
+        {sendError && <p role="alert">{sendError}</p>}
         {!booked && (
           <div style={{ display: 'flex', gap: 6, overflowX: 'auto' }}>
             <button className="pill" style={{ background: '#FFD9E3', flex: 'none' }} onClick={() => invite('treat')}>I’m treating</button>

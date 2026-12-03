@@ -49,6 +49,7 @@ export default function OnADate() {
         </div>
         <div className="body">
           <Link href="/home" className="btn primary" style={{ flex: 'none' }}>Set a date</Link>
+          {lastEnded && <Link href={`/rate/${lastEnded.id}`} className="btn ghost" style={{ flex: 'none' }}>After Date check-in</Link>}
           {lastEnded && <Link href={`/journal/${lastEnded.id}`} className="btn ghost" style={{ flex: 'none' }}>See your last night, in quests</Link>}
         </div>
       </div>

@@ -73,6 +73,8 @@ input { font: inherit; }
 .btn.dark { background: var(--red-deep); color: #FFFDF7; }
 .btn[disabled] { opacity: .4; pointer-events: none; }
 .btn.sm { height: 40px; font-size: 14px; }
+.after-date-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+.after-date-actions .btn { flex: 1 0 auto; padding-inline: 8px; font-size: clamp(12px, 3.2vw, 14px); white-space: nowrap; }
 
 /* Chips */
 .chip { display: inline-flex; align-items: center; gap: 4px; height: 34px; padding: 0 13px; border-radius: 999px; border: 1.5px dashed #E8C9A0; background: var(--card); font-size: 13px; font-weight: 600; transition: all .15s; }
@@ -83,8 +85,8 @@ input { font: inherit; }
 .tile { flex: none; width: 34px; height: 34px; border-radius: 6px; display: flex; align-items: center; justify-content: center; }
 
 /* Tab bar */
-.tabbar { display: grid; grid-template-columns: repeat(3, 1fr); background: var(--card); border-top: 1.5px solid var(--ink); padding: 10px 0 24px; }
-.tabbar a { display: flex; flex-direction: column; align-items: center; gap: 4px; font-family: var(--mono); font-size: 10.5px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-2); }
+.tabbar { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); background: var(--card); border-top: 1.5px solid var(--ink); padding: 10px 0 24px; }
+.tabbar a { display: flex; flex-direction: column; align-items: center; gap: 4px; font-family: var(--mono); font-size: 10.5px; font-weight: 700; letter-spacing: .04em; white-space: nowrap; text-transform: uppercase; color: var(--ink-2); }
 .tabbar a.on { color: var(--red); }
 .tabbar a.on::after { content: ''; width: 30px; border-top: 2px dashed var(--red); }
 
