@@ -62,6 +62,13 @@ Me → **Share invite link** gives a link like `/pair/<your id>`. Whoever opens 
 
 In *Where & when*, pick **🎄 Midtown** (Rockefeller rink + tree, Top of the Rock, Bryant Park, Fifth Ave windows, Wollman, Grand Central, Union Square) or **🎄 All NYC** (Lightscape, NYBG train show, Dyker Heights, Roebling Rink). North Brooklyn also has holiday sidequests. Quest packs are free for a limited time; events with official tickets link out and give a free cookie (handed out by the team). Content lives in `data/holiday.js`; dates and sources are in [`docs/holiday-routes.md`](docs/holiday-routes.md).
 
+## After Date
+
+In On a Date, start a booked date, then tap **End date**. Saving the private check-in opens the **After a date** tab. Completed dates offer Chat and Journal. Remove hides that conversation from your list and stops new messages in that conversation for both participants. In demo mode changes stay in this browser. Pre-made profiles do not submit their own check-ins or post-date messages.
+
+Before deploying this feature with Supabase, apply `supabase/after-date.sql` in the team's project after the base schema. It adds private feedback and conversation-removal data, and restricts new messages in removed conversations. The journal shows a mutual yes to the participants when both opt in.
+
+
 ## Data model
 
 Three tables (`supabase/schema.sql`): `profiles`, `plans`, `messages`. Static content stays in `data/catalog.js`.
