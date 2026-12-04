@@ -30,7 +30,7 @@ export default function Plan() {
   useEffect(() => {
     if (!seed || v.plan.sidequest_paid) return;
     let t;
-    if (!v.plan.sidequest) t = setTimeout(async () => { await updatePlan(id, { sidequest: sideqs[0].id, sidequest_by: v.partnerId, sidequest_ok: false }); refresh(); }, 3500);
+    if (!v.plan.sidequest && sideqs.length) t = setTimeout(async () => { await updatePlan(id, { sidequest: sideqs[0].id, sidequest_by: v.partnerId, sidequest_ok: false }); refresh(); }, 3500);
     else if (v.sqMine && !v.plan.sidequest_ok) t = setTimeout(async () => { await updatePlan(id, { sidequest_ok: true }); refresh(); }, 1800);
     return () => clearTimeout(t);
   }, [v?.plan?.id, v?.plan?.sidequest, v?.plan?.sidequest_ok]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -105,6 +105,11 @@ export default function Plan() {
             Each sidequest comes with a pack of quest games — <b style={{ color: '#E23B2A' }}>free for a limited time</b>. Finish them all to unlock a reward. Added only if you both say yes.
           </span>
 
+          {sideqs.length === 0 && (
+            <span className="card sub" style={{ padding: 14, fontSize: 12, textAlign: 'center' }}>
+              Nothing nearby is still open after the core ends ({v.endTime}). Enjoy the core and take it from there.
+            </span>
+          )}
           {sideqs.map((a, i) => {
             const on = plan.sidequest === a.id;
             const n = questsFor(a.id).length;
@@ -115,7 +120,7 @@ export default function Plan() {
                   <span className="tile" style={{ background: a.tile }}><Icon name="star" size={15} /></span>
                   <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 2 }}>
                     <span style={{ fontSize: 15, fontWeight: 800 }}>{a.name}</span>
-                    <span className="sub" style={{ fontSize: 12 }}>{a.walkText} · {a.until}</span>
+                    <span className="sub" style={{ fontSize: 12 }}>{a.whenText ? <><b style={{ color: '#3A1F1C' }}>{a.whenText}</b> · </> : null}{a.walkText}{a.wait > 0 ? ` · opens ${fmtTime(a.open)}` : ''}</span>
                   </div>
                   <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end' }}>
                     <span style={{ fontSize: 15, fontWeight: 800, color: '#E23B2A' }}>FREE</span>
@@ -161,8 +166,8 @@ export default function Plan() {
 // Sidequests inside the drawn area, best fit for both people first.
 function rankSidequests(v, profile) {
   const both = [...(profile.interests || []), ...(v.partner?.interests || [])];
-  return addonsFor(v.core, profile.area, 8)
-    .map(a => ({ ...a, fit: a.tags.filter(t => both.includes(t)).length * 3 - a.walk / 5 }))
+  return addonsFor(v.core, profile.area, 8, { start: v.plan.start, day: v.plan.day })
+    .map(a => ({ ...a, fit: a.tags.filter(t => both.includes(t)).length * 3 - a.walk / 5 - (a.wait || 0) / 10 }))
     .sort((a, b) => b.fit - a.fit)
     .slice(0, 4);
 }
