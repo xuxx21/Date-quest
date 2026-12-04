@@ -172,3 +172,6 @@ grant execute on function public.join_partner_pilot(uuid) to authenticated;
 -- ===== Gender + who you want to meet (run once; safe to run again) =====
 alter table public.profiles add column if not exists gender text;                 -- 'woman' | 'man' | 'nonbinary'
 alter table public.profiles add column if not exists seeking text[] default '{}'; -- genders this person wants to match with
+
+-- ===== Profile page: age (run once; safe to run again). bio and home_label already exist. =====
+alter table public.profiles add column if not exists age int check (age is null or age between 18 and 99);

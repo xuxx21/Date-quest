@@ -27,7 +27,7 @@ export default function Interests() {
   const toggle = id => setPicked(p => p.includes(id) ? p.filter(x => x !== id) : p.length >= MAX ? p : [...p, id]);
   const next = async () => {
     const seekingValue = SEEKING_OPTIONS.find(o => o.id === seeking).value;
-    await saveProfile({ id: user.id, name: user.name, avatar: user.avatar, gender, seeking: seekingValue, interests: picked });
+    await saveProfile({ id: user.id, name: profile?.name || user.name, avatar: profile?.avatar || user.avatar, gender, seeking: seekingValue, interests: picked });
     router.push('/onboarding/when');
   };
 

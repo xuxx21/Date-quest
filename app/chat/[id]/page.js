@@ -77,11 +77,13 @@ export default function Chat() {
       <DemoBanner />
       <div style={{ padding: '52px 16px 10px', display: 'flex', alignItems: 'center', gap: 10, background: '#FFFDF7', borderBottom: '1px solid #F0DFC4' }}>
         <Back href="/home" />
-        <Avatar person={partner} size={42} />
-        <div style={{ flex: 1, display: 'flex', flexDirection: 'column' }}>
-          <span style={{ fontSize: 16, fontWeight: 800 }}>{partner.name}</span>
-          <span className="sub" style={{ fontSize: 12 }}>{v.when} · {partner.home ?? 'Nearby'}</span>
-        </div>
+        <Link href={`/profile/${encodeURIComponent(v.partnerId)}`} style={{ flex: 1, display: 'flex', alignItems: 'center', gap: 10 }}>
+          <Avatar person={partner} size={42} />
+          <div style={{ flex: 1, display: 'flex', flexDirection: 'column' }}>
+            <span style={{ fontSize: 16, fontWeight: 800 }}>{partner.name}</span>
+            <span className="sub" style={{ fontSize: 12 }}>{v.when} · {partner.home ?? 'Nearby'}</span>
+          </div>
+        </Link>
         <span className="pill" style={{ background: '#D3F0C6', fontSize: 11 }}>ID verified</span>
       </div>
 
