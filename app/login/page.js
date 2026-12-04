@@ -43,7 +43,7 @@ export default function Login() {
           <GoogleG />{busy ? 'Opening Google…' : 'Continue with Google'}
         </button>
         <span className="sub" style={{ textAlign: 'center', fontSize: 11 }}>
-          {DEMO ? 'Demo mode: signs in as “Alex”. Add Supabase keys for real Google login.' : 'We only use your name and photo. Your pay style stays private.'}
+          {DEMO ? 'Demo mode: no sign-in needed, you’ll be “Alex”.' : 'We only use your name and photo. Your pay style stays private.'}
         </span>
       </div>
     </div>
