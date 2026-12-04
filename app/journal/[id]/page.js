@@ -2,7 +2,7 @@
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { useEffect, useState } from 'react';
-import { getPlan, listMessages, hasMutualRematch } from '@/lib/db';
+import { getPlan, getMyRating, listMessages, hasMutualRematch } from '@/lib/db';
 import { loadPlanView, dayLabel } from '@/lib/plan';
 import { questState } from '@/lib/quest';
 import { rewardCode } from '@/lib/quest';
@@ -18,16 +18,29 @@ export default function Journal() {
   const { loading, user } = useMe();
   const [v, setV] = useState(null);
   const [qs, setQs] = useState(null);
+  const [rating, setRating] = useState(null);
+  const [unavailable, setUnavailable] = useState(false);
   const [mutual, setMutual] = useState(false);
 
   useEffect(() => {
     if (!user) return;
+    let active = true;
+    setV(null);
+    setUnavailable(false);
     (async () => {
       const p = await getPlan(id);
+      if (!p || ![p.user_a, p.user_b].includes(user.id)) {
+        if (active) setUnavailable(true);
+        return;
+      }
       const view = await loadPlanView(p, user.id);
+      const [messages, checkIn] = await Promise.all([listMessages(id), getMyRating(id, user.id)]);
+      if (!active) return;
       setV(view);
-      setQs(questState(p, await listMessages(id), user.id, view.partnerId));
-    })();
+      setQs(questState(p, messages, user.id, view.partnerId));
+      setRating(checkIn);
+    })().catch(() => { if (active) setUnavailable(true); });
+    return () => { active = false; };
   }, [user, id]);
   useEffect(() => {
     if (!v || !user) return;
@@ -39,7 +52,11 @@ export default function Journal() {
     window.addEventListener('focus', check);
     return () => { active = false; window.removeEventListener('focus', check); };
   }, [user, v]);
-  if (loading || !v || !qs) return <div className="screen" />;
+  if (unavailable || (!loading && !user)) return <div className="screen"><div className="body">
+    <p role="status">This journal entry couldn’t be opened.</p>
+    <Link href="/after-a-date" className="btn ghost">Back to After a date</Link>
+  </div></div>;
+  if (loading || !v || !qs) return <div className="screen"><div className="body"><p role="status">Loading journal…</p></div></div>;
 
   const { plan, core, partner } = v;
   const stops = [core.short.replace(/^an? /, ''), ...(v.sq ? [v.sq.name.toLowerCase()] : [])];
@@ -57,14 +74,24 @@ export default function Journal() {
             <span className="tag" style={{ background: '#FFD23F', transform: 'rotate(2deg)' }}>{played.length} OF {qs.quests.length} QUESTS · {qs.stamps} ★</span>
           </div>
           <h1 className="h1">Your night, <i>in quests</i></h1>
-          <span className="sub">{date} · {time} · with {partner.name} · {stops.join(' → ')}</span>
+          <span className="sub">{date} · {time} · with {partner?.name ?? 'your date'} · {stops.join(' → ')}</span>
         </div>
         <div className="body" style={{ paddingBottom: 16 }}>
           {mutual && <div className="card bold" style={{ padding: 14, display: 'grid', gap: 8 }}>
             <strong>You both want to meet again.</strong>
             <Link href="/home" className="btn primary">Back to Set a Date</Link>
           </div>}
-          {plan.status === 'ended' && <Link href={`/rate/${id}`} className="btn ghost">After Date check-in</Link>}
+          {rating && <div className="card" style={{ padding: 14, display: 'grid', gap: 6 }}>
+            <strong>My check-in</strong>
+            <span className="sub">{rating.met}</span>
+            {rating.route_rating && <span className="sub">Route · {rating.route_rating}</span>}
+            {rating.safe && <span className="sub">Felt safe and respected · {rating.safe}</span>}
+            {rating.again && <span className="sub">Meet again · {rating.again}</span>}
+            {rating.best && <span className="sub">Favorite moment · {rating.best}</span>}
+            {rating.route_stop && <span className="sub">Stop with an issue · {rating.route_stop}</span>}
+            {rating.route_issue && <span className="sub">What got in the way · {rating.route_issue}</span>}
+          </div>}
+          {plan.status === 'ended' && <Link href={`/rate/${id}`} className="btn ghost">{rating ? 'Edit my check-in' : 'Add a check-in'}</Link>}
           {played.length === 0 && <div className="card" style={{ padding: 16 }}><span className="sub">{v.sq ? 'No quests played this time.' : 'No sidequest this time. Add one to your next plan to get quest games and a reward.'}</span></div>}
           {qs.rewardUnlocked && (
             <div className="ticket" style={{ gridTemplateColumns: '1fr 96px', background: '#FFD23F', marginTop: 6 }}>
@@ -95,8 +122,8 @@ export default function Journal() {
             return (
               <div key={q.id} className="card bold" style={{ padding: 14, display: 'flex', flexDirection: 'column', gap: 6 }}>
                 <span className="label" style={{ color: '#2E8B3E' }}>Revealed · {q.title}</span>
-                <span style={{ fontSize: 13 }}><b>You for {partner.name}:</b> {ans[user.id]}</span>
-                <span style={{ fontSize: 13 }}><b>{partner.name} for you:</b> {ans[v.partnerId]}</span>
+                <span style={{ fontSize: 13 }}><b>Your answer</b> · {ans[user.id]}</span>
+                <span style={{ fontSize: 13 }}><b>{partner?.name ?? 'Your date'}’s answer</b> · {ans[v.partnerId]}</span>
               </div>
             );
           })}
