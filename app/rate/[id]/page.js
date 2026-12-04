@@ -64,7 +64,7 @@ export default function Rate() {
         await updatePlan(id, { status: 'ended', ended_at: new Date().toISOString() });
         await sendMessage(id, { sender: 'system', kind: 'system', body: 'Date ended · find this conversation in After a date' });
       }
-      router.replace('/after-a-date');
+      router.replace(`/journal/${id}`);
     } catch {
       setError('We couldn’t save this check-in. Please try again.');
       setBusy(false);
