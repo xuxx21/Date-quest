@@ -15,7 +15,7 @@ export default function Index() {
       const p = await getProfile(user.id);
       const invite = sessionStorage.getItem('dq:invite');
       if (invite && p?.days?.length) { sessionStorage.removeItem('dq:invite'); return router.replace(`/pair/${invite}`); }
-      router.replace(!p?.interests?.length ? '/onboarding/interests' : !p?.days?.length ? '/onboarding/when' : '/home');
+      router.replace(!p?.interests?.length || !p?.gender || !p?.seeking?.length ? '/onboarding/interests' : !p?.days?.length ? '/onboarding/when' : '/home');
     })();
   }, [router]);
   return <div className="screen" />;

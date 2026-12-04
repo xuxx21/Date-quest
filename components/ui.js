@@ -116,7 +116,8 @@ export function useMe({ needProfile = true, gate = true } = {}) {
       if (inv) sessionStorage.setItem('dq:invite', inv[1]);
       if (!user) return router.replace('/login');
       const profile = await getProfile(user.id);
-      if (needProfile && !profile?.days?.length) return router.replace(profile?.interests?.length ? '/onboarding/when' : '/onboarding/interests');
+      if (needProfile && (!profile?.gender || !profile?.seeking?.length || !profile?.interests?.length)) return router.replace('/onboarding/interests');
+      if (needProfile && !profile?.days?.length) return router.replace('/onboarding/when');
       const access = await getAccess(user.id);
       if (needProfile && gate && !access.open && !access.pilot) return router.replace('/waitlist');
       setState({ loading: false, user, profile, access });
