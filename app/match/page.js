@@ -1,4 +1,5 @@
 'use client';
+import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Suspense, useEffect, useState } from 'react';
 import { listPool, createPlan, sendMessage, isSeed, getProfile, listMyPlans, DEMO } from '@/lib/db';
@@ -88,7 +89,7 @@ function Match() {
 
         <div className="body" style={{ gap: 14, paddingBottom: 16 }}>
           <div className="card rise" style={{ padding: 14, display: 'flex', flexDirection: 'column', gap: 10 }}>
-            <div style={{ display: 'flex', gap: 12, alignItems: 'center' }}>
+            <Link href={`/profile/${encodeURIComponent(p.id)}`} style={{ display: 'flex', gap: 12, alignItems: 'center' }}>
               <Avatar person={p} size={68} />
               <div style={{ display: 'flex', flexDirection: 'column', gap: 5 }}>
                 <span style={{ fontSize: 20, fontWeight: 800 }}>{p.name}{p.age ? `, ${p.age}` : ''}</span>
@@ -97,8 +98,9 @@ function Match() {
                   {m.yourPerson ? <span className="tag" style={{ background: '#FFD9E3' }}>♥ YOUR PERSON</span> : <span className="tag" style={{ background: '#FFD23F' }}>{m.percent}% MATCH</span>}
                   {m.payFits && <span className="tag" style={{ background: '#D3EBFF' }}>PAY STYLES FIT</span>}
                 </span>
+                <span className="sub" style={{ fontSize: 11, textDecoration: 'underline' }}>See profile</span>
               </div>
-            </div>
+            </Link>
             {p.bio && <span style={{ fontSize: 13, color: '#6B4740', lineHeight: 1.4 }}>“{p.bio}”</span>}
             {m.shared.length > 0 && (
               <span style={{ fontSize: 12, fontWeight: 700 }}>

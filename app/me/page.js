@@ -32,9 +32,13 @@ export default function Me() {
       <div className="screen">
         <DemoBanner />
         <div className="pad" style={{ display: 'flex', flexDirection: 'column', gap: 14, alignItems: 'center', textAlign: 'center' }}>
-          <Avatar person={user} size={84} />
-          <h1 className="h1" style={{ fontSize: 32 }}>{user.name}</h1>
-          <span className="sub">{summarizeInterests(profile.interests)}</span>
+          <Avatar person={{ ...user, name: profile.name || user.name, avatar: profile.avatar || user.avatar }} size={84} />
+          <h1 className="h1" style={{ fontSize: 32 }}>{profile.name || user.name}{profile.age ? `, ${profile.age}` : ''}</h1>
+          <span className="sub">{profile.bio ? `“${profile.bio}”` : summarizeInterests(profile.interests)}</span>
+          <div style={{ display: 'flex', gap: 8, width: '100%' }}>
+            <Link href={`/profile/${encodeURIComponent(user.id)}`} className="btn ghost sm">View my profile</Link>
+            <Link href="/profile/edit" className="btn dark sm">Edit profile</Link>
+          </div>
         </div>
         <div className="body" style={{ paddingBottom: 18 }}>
           <InviteCard userId={user.id} profile={profile} />
