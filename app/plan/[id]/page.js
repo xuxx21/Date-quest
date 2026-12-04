@@ -120,7 +120,7 @@ export default function Plan() {
                   <span className="tile" style={{ background: a.tile }}><Icon name="star" size={15} /></span>
                   <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 2 }}>
                     <span style={{ fontSize: 15, fontWeight: 800 }}>{a.name}</span>
-                    <span className="sub" style={{ fontSize: 12 }}>{a.whenText ? <><b style={{ color: '#3A1F1C' }}>{a.whenText}</b> · </> : null}{a.walkText}{a.wait > 0 ? ` · opens ${fmtTime(a.open)}` : ''}</span>
+                    <span className="sub" style={{ fontSize: 12 }}>{a.whenText ? <><b style={{ color: '#3A1F1C' }}>{a.whenText}</b> · </> : null}{a.walkText}{a.wait > 0 ? ` · starts ${fmtTime(a.open)}, ${fmtGap(a.wait)} to wander first` : ''}</span>
                   </div>
                   <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end' }}>
                     <span style={{ fontSize: 15, fontWeight: 800, color: '#E23B2A' }}>FREE</span>
@@ -162,6 +162,8 @@ export default function Plan() {
     </>
   );
 }
+
+const fmtGap = m => m < 60 ? `${m} min` : `${Math.floor(m / 60)}h${m % 60 ? ` ${m % 60}m` : ''}`;
 
 // Sidequests inside the drawn area, best fit for both people first.
 function rankSidequests(v, profile) {
