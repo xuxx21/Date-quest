@@ -17,7 +17,7 @@ export default function Home() {
     (async () => {
       setPartner(await getPartner({ ...profile, id: user.id }));
       const rows = await listMyPlans(user.id);
-      setPlans(await Promise.all(rows.slice(0, 3).map(p => loadPlanView(p, user.id))));
+      setPlans(await Promise.all(rows.filter(p => p.status !== 'ended').slice(0, 3).map(p => loadPlanView(p, user.id))));
     })();
   }, [user]);
   if (loading) return <div className="screen" />;

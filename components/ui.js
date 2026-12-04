@@ -76,6 +76,7 @@ export function Avatar({ person, size = 56 }) {
 const TABS = [
   { href: '/home', label: 'Set a date', icon: 'heart' },
   { href: '/on-a-date', label: 'On a date', icon: 'pin' },
+  { href: '/after-a-date', label: 'After a date', icon: 'chat' },
   { href: '/me', label: 'Me', icon: 'user' },
 ];
 export function TabBar() {
