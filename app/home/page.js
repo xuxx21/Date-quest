@@ -17,7 +17,11 @@ export default function Home() {
     (async () => {
       setPartner(await getPartner({ ...profile, id: user.id }));
       const rows = await listMyPlans(user.id);
-      setPlans(await Promise.all(rows.filter(p => p.status !== 'ended').slice(0, 3).map(p => loadPlanView(p, user.id))));
+      // Upcoming dates first; dates cancelled in the last week stay visible so the other person notices.
+      const week = Date.now() - 7 * 864e5;
+      const active = rows.filter(p => !['ended', 'cancelled'].includes(p.status));
+      const cancelled = rows.filter(p => p.status === 'cancelled' && new Date(p.created_at).getTime() > week);
+      setPlans(await Promise.all([...active, ...cancelled].slice(0, 3).map(p => loadPlanView(p, user.id))));
     })();
   }, [user]);
   if (loading) return <div className="screen" />;
@@ -68,12 +72,12 @@ export default function Home() {
           {plans.length > 0 && (
             <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
               {plans.map(v => (
-                <Link key={v.plan.id} href={v.plan.status === 'booked' ? `/chat/${v.plan.id}` : `/plan/${v.plan.id}`} className="card rise" style={{ padding: '12px 14px', display: 'flex', gap: 12, alignItems: 'center' }}>
+                <Link key={v.plan.id} href={['booked', 'cancelled'].includes(v.plan.status) ? `/chat/${v.plan.id}` : `/plan/${v.plan.id}`} className="card rise" style={{ padding: '12px 14px', display: 'flex', gap: 12, alignItems: 'center' }}>
                   <Avatar person={v.partner} size={44} />
                   <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 2 }}>
-                    <span className="label" style={{ color: v.plan.status === 'booked' ? '#E23B2A' : '#2E8B3E' }}>{v.plan.status === 'booked' ? 'Upcoming' : v.iAmA ? 'Planning' : 'New match for you'}</span>
+                    <span className="label" style={{ color: v.plan.status === 'cancelled' ? '#8A665C' : v.plan.status === 'booked' ? '#E23B2A' : '#2E8B3E' }}>{v.plan.status === 'cancelled' ? 'Cancelled' : v.plan.status === 'booked' ? 'Upcoming' : v.iAmA ? 'Planning' : 'New match for you'}</span>
                     <span style={{ fontSize: 15, fontWeight: 800 }}>{v.partner?.name} · {v.when}</span>
-                    <span className="sub" style={{ fontSize: 12 }}>{v.core.name} · {v.plan.status === 'booked' ? 'booked' : 'not booked yet'}</span>
+                    <span className="sub" style={{ fontSize: 12 }}>{v.core.name} · {v.plan.status === 'cancelled' ? 'called off' : v.plan.status === 'booked' ? 'booked' : 'not booked yet'}</span>
                   </div>
                   <span className="iconbtn" style={{ width: 36, height: 36 }}><Icon name="chat" size={15} /></span>
                 </Link>

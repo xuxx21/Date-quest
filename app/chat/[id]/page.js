@@ -6,6 +6,7 @@ import { getPlan, updatePlan, listMessages, sendMessage, subscribePlan, isSeed, 
 import { loadPlanView, corePrice } from '@/lib/plan';
 import { CHAT_KINDS } from '@/lib/quest';
 import { Icon, Avatar, Back, useMe, DemoBanner } from '@/components/ui';
+import CancelDate from '@/components/CancelDate';
 
 const BOT_REPLIES = ['haha ok I like you already', 'I’ll be the one in the yellow jacket', 'deal. see you there ✨', 'perfect, can’t wait'];
 
@@ -36,7 +37,8 @@ export default function Chat() {
 
   if (loading || !v) return <div className="screen" />;
   const { core, partner, plan } = v;
-  const booked = plan.status !== 'proposed';
+  const cancelled = plan.status === 'cancelled';
+  const booked = ['booked', 'live', 'ended'].includes(plan.status);
   const ended = plan.status === 'ended';
   const seed = isSeed(v.partnerId);
 
@@ -100,24 +102,29 @@ export default function Chat() {
         <span className="pill" style={{ background: '#D3F0C6', fontSize: 11 }}>ID verified</span>
       </div>
 
-      <div style={{ margin: '10px 12px 0', padding: '12px 14px', borderRadius: 6, background: booked ? '#B8282A' : '#FFFDF7', color: booked ? '#FFFDF7' : '#3A1F1C', border: booked ? 'none' : '1px solid #F0DFC4', display: 'flex', alignItems: 'center', gap: 10 }}>
+      <div style={{ margin: '10px 12px 0', padding: '12px 14px', borderRadius: 6, background: cancelled ? '#EFE6DA' : booked ? '#B8282A' : '#FFFDF7', color: booked ? '#FFFDF7' : '#3A1F1C', border: booked || cancelled ? 'none' : '1px solid #F0DFC4', display: 'flex', alignItems: 'center', gap: 10 }}>
         <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 2 }}>
-          <span style={{ fontSize: 10, fontWeight: 800, letterSpacing: '.06em', color: booked ? '#FFD23F' : '#2E8B3E' }}>{v.when.toUpperCase()} · {core.venue.toUpperCase()}</span>
-          <span style={{ fontSize: 13, fontWeight: 700 }}>{ended ? 'After the date' : plan.status === 'live' ? 'Live now · quests in the On a date tab' : booked ? 'Met up? Start the date to unlock quests' : 'Agree on who pays to book the core'}</span>
+          <span style={{ fontSize: 10, fontWeight: 800, letterSpacing: '.06em', color: cancelled ? '#8A665C' : booked ? '#FFD23F' : '#2E8B3E' }}>{v.when.toUpperCase()} · {core.venue.toUpperCase()}</span>
+          <span style={{ fontSize: 13, fontWeight: 700 }}>{cancelled ? 'This date was cancelled' : ended ? 'After the date' : plan.status === 'live' ? 'Live now · quests in the On a date tab' : booked ? 'Met up? Start the date to unlock quests' : 'Agree on who pays to book the core'}</span>
         </div>
-        {ended
+        {cancelled
+          ? <Link href="/home" style={{ height: 34, padding: '0 14px', borderRadius: 999, background: '#FFFDF7', fontSize: 12, fontWeight: 800, display: 'flex', alignItems: 'center' }}>New date</Link>
+          : ended
           ? <button onClick={() => router.push(`/journal/${id}`)} style={{ height: 34, padding: '0 14px', borderRadius: 999, background: '#FFFDF7', color: '#3A1F1C', fontSize: 12, fontWeight: 800 }}>Journal</button>
           : booked
           ? <button onClick={() => router.push('/on-a-date')} style={{ height: 34, padding: '0 14px', borderRadius: 999, background: '#FFFDF7', color: '#3A1F1C', fontSize: 12, fontWeight: 800 }}>{plan.status === 'live' ? 'Open' : 'Start date'}</button>
           : <Link href={`/plan/${id}`} style={{ height: 34, padding: '0 14px', borderRadius: 999, border: '1px solid #F0DFC4', fontSize: 12, fontWeight: 800, display: 'flex', alignItems: 'center' }}>See plan</Link>}
       </div>
 
+      <CancelDate plan={plan} me={user} partnerName={partner.name} style={{ marginTop: 4 }}
+        onDone={() => { refresh(); botAnswer(() => sendMessage(id, { sender: v.partnerId, body: 'No worries, another time!' }), 1400); }} />
+
       <div className="screen" style={{ padding: '12px 12px 8px', gap: 10 }}>
         {msgs.filter(m => CHAT_KINDS.includes(m.kind)).map(m => {
           const mine = m.sender === user.id;
           if (m.kind === 'system') return <span key={m.id} className="sys rise"><Icon name="check" size={13} width={2.4} />{m.body}</span>;
           if (m.kind === 'treat' || m.kind === 'split') {
-            const pending = !booked;
+            const pending = plan.status === 'proposed';
             return (
               <div key={m.id} className="card bold rise" style={{ position: 'relative', alignSelf: mine ? 'flex-end' : 'flex-start', width: '88%', padding: '18px 14px 14px', display: 'flex', flexDirection: 'column', gap: 10, marginTop: 8 }}>
                 <span className="sticker" style={{ left: 'auto', right: 14, transform: 'rotate(3deg)', background: m.kind === 'treat' ? '#FFD9E3' : '#D3EBFF' }}>{mine ? 'YOUR' : partner.name.toUpperCase() + '’S'} {m.kind === 'treat' ? 'TREAT' : 'SPLIT'}</span>
@@ -157,7 +164,7 @@ export default function Chat() {
       ) : (
       <div style={{ padding: '8px 12px 24px', background: '#FFFDF7', borderTop: '1px solid #F0DFC4', display: 'flex', flexDirection: 'column', gap: 8 }}>
         {sendError && <p role="alert">{sendError}</p>}
-        {!booked && (
+        {plan.status === 'proposed' && (
           <div style={{ display: 'flex', gap: 6, overflowX: 'auto' }}>
             <button className="pill" style={{ background: '#FFD9E3', flex: 'none' }} onClick={() => invite('treat')}>I’m treating</button>
             <button className="pill" style={{ background: '#D3EBFF', flex: 'none' }} onClick={() => invite('split')}>Let’s split it</button>

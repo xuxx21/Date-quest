@@ -8,6 +8,7 @@ import { loadPlanView, corePrice } from '@/lib/plan';
 import { questsFor } from '@/data/quests';
 import MapCanvas from '@/components/MapCanvas';
 import TicketBonus from '@/components/TicketBonus';
+import CancelDate from '@/components/CancelDate';
 import { questState } from '@/lib/quest';
 import { Icon, Avatar, Back, useMe, DemoBanner } from '@/components/ui';
 
@@ -28,7 +29,7 @@ export default function Plan() {
 
   // Pre-made matches plan with you: they suggest a sidequest if you haven't, and say yes to yours.
   useEffect(() => {
-    if (!seed || v.plan.sidequest_paid) return;
+    if (!seed || v.plan.sidequest_paid || v.plan.status === 'cancelled') return;
     let t;
     if (!v.plan.sidequest && sideqs.length) t = setTimeout(async () => { await updatePlan(id, { sidequest: sideqs[0].id, sidequest_by: v.partnerId, sidequest_ok: false }); refresh(); }, 3500);
     else if (v.sqMine && !v.plan.sidequest_ok) t = setTimeout(async () => { await updatePlan(id, { sidequest_ok: true }); refresh(); }, 1800);
@@ -37,7 +38,8 @@ export default function Plan() {
 
   if (loading || !v) return <div className="screen" />;
   const { core, partner, plan, sq } = v;
-  const locked = plan.sidequest_paid;
+  const cancelled = plan.status === 'cancelled';
+  const locked = plan.sidequest_paid || cancelled;
 
   const choose = async a => {
     if (locked) return;
@@ -156,7 +158,11 @@ export default function Plan() {
         )}
         {locked && <span className="sys" style={{ alignSelf: 'stretch', justifyContent: 'center', borderRadius: 8, padding: 10 }}><Icon name="check" size={13} width={2.4} />{sq.name} added · quests start on the date</span>}
         {locked && <TicketBonus item={sq} planId={id} userId={user.id} claimed={claimed(sq)} onChange={refresh} />}
-        <Link href={`/chat/${id}`} className="btn primary" style={{ flex: 'none' }}><Icon name="bolt" color="#fff" />Chat with {partner.name} · book core</Link>
+        {cancelled
+          ? <><span className="sys" style={{ alignSelf: 'stretch', justifyContent: 'center', borderRadius: 8, padding: 10 }}>This date was cancelled</span>
+              <Link href={`/chat/${id}`} className="btn ghost" style={{ flex: 'none' }}>Open chat</Link></>
+          : <Link href={`/chat/${id}`} className="btn primary" style={{ flex: 'none' }}><Icon name="bolt" color="#fff" />Chat with {partner.name} · book core</Link>}
+        <CancelDate plan={plan} me={user} partnerName={partner.name} onDone={refresh} />
       </div>
 
     </>
