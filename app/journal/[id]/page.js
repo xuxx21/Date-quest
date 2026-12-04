@@ -33,7 +33,7 @@ export default function Journal() {
   const { plan, core, partner } = v;
   const stops = [core.short.replace(/^an? /, ''), ...(v.sq ? [v.sq.name.toLowerCase()] : [])];
   const played = qs.quests.filter(q => qs.completed.has(q.id));
-  const date = plan.started_at ? new Date(plan.started_at).toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric' }) : dayLabel(plan.day);
+  const date = plan.started_at ? new Date(plan.started_at).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' }) : dayLabel(plan.day);
   const time = plan.started_at ? `${fmt(plan.started_at)}${plan.ended_at ? '–' + fmt(plan.ended_at) : ''}` : v.when;
 
   return (
