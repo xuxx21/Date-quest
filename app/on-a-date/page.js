@@ -20,6 +20,7 @@ export default function OnADate() {
   const { loading, user, profile } = useMe();
   const [v, setV] = useState(undefined);
   const [lastEnded, setLastEnded] = useState(null);
+  const [pending, setPending] = useState(null); // a plan that still needs who-pays agreed in chat
   const [msgs, setMsgs] = useState([]);
   const [peek, setPeek] = useState(0); // "Another idea" cycles the quest shown
   const [now, setNow] = useState(Date.now());
@@ -32,6 +33,8 @@ export default function OnADate() {
     setPlans(ps);
     const p = ps.find(x => x.status === 'live') ?? ps.find(x => x.status === 'booked');
     setLastEnded(ps.find(x => x.status === 'ended') ?? null);
+    const proposed = !p && ps.find(x => x.status === 'proposed');
+    setPending(proposed ? await loadPlanView(proposed, user.id) : null);
     if (!p) return setV(null);
     setV(await loadPlanView(p, user.id));
     setMsgs(await listMessages(p.id));
@@ -59,11 +62,25 @@ export default function OnADate() {
         <DemoBanner />
         <div className="pad" style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
           <span className="brand">On a date</span>
-          <h1 className="h1">No date <i>right now</i>.</h1>
-          <span className="sub">Book a core plan from Set a date and it shows up here. Quests unlock when you both start the date.</span>
+          <h1 className="h1">{pending ? <>Almost <i>booked</i>.</> : <>No date <i>right now</i>.</>}</h1>
+          <span className="sub">{pending ? `Agree with ${pending.partner.name} on who pays in the chat. Once it’s booked, your date shows up here.` : 'Book a core plan from Set a date and it shows up here. Quests unlock when you both start the date.'}</span>
         </div>
         <div className="body">
-          <Link href="/home" className="btn primary" style={{ flex: 'none' }}>Set a date</Link>
+          {pending && (
+            <div className="card bold" style={{ position: 'relative', padding: '22px 16px 16px', display: 'flex', flexDirection: 'column', gap: 12, marginTop: 6 }}>
+              <span className="sticker">NEXT STEP</span>
+              <div style={{ display: 'flex', gap: 10, alignItems: 'center' }}>
+                <Avatar person={pending.partner} size={44} />
+                <div style={{ display: 'flex', flexDirection: 'column' }}>
+                  <span style={{ fontSize: 16, fontWeight: 800 }}>{pending.core.venue}</span>
+                  <span className="sub" style={{ fontSize: 12 }}>{pending.when} · with {pending.partner.name}</span>
+                </div>
+              </div>
+              <Link href={`/chat/${pending.plan.id}`} className="btn primary" style={{ flex: 'none' }}><Icon name="bolt" color="#fff" />Treat or split · book it</Link>
+              <Link href={`/plan/${pending.plan.id}`} className="btn ghost" style={{ flex: 'none' }}>See the plan</Link>
+            </div>
+          )}
+          {!pending && <Link href="/home" className="btn primary" style={{ flex: 'none' }}>Set a date</Link>}
           {lastEnded && <Link href={`/rate/${lastEnded.id}`} className="btn ghost" style={{ flex: 'none' }}>After Date check-in</Link>}
           {lastEnded && <Link href={`/journal/${lastEnded.id}`} className="btn ghost" style={{ flex: 'none' }}>See your last night, in quests</Link>}
         </div>
