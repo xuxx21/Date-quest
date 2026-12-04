@@ -40,19 +40,19 @@ To record without Google sign-in, create `.env.local` with `NEXT_PUBLIC_DEMO=1`:
 
 ## Making changes
 
-- **Content only** (venues, perks, profiles, interest tags): edit `data/catalog.js` right on github.com (pencil icon → Commit). The site redeploys in about a minute.
+- **Content only** (venues, perks, profiles, interest tags): edit `data/venues.js` (places) or `data/catalog.js` (tags, people) right on github.com (pencil icon → Commit). The site redeploys in about a minute.
 - **Screens / styles**: change files in `app/` (one folder per screen) and `app/globals.css`, test with `npm run dev`, then push.
 - **Bigger changes**: work on a branch and open a pull request. Vercel gives every branch its own preview link, so the team can check it on a phone before merging to `main`.
 
 ## Edit content (no code)
 
 Everything people see in a plan lives in **`data/catalog.js`**:
-- `CORES`: bookable experiences (name, venue, price for two, perks, hours, map position)
+- `CORES`: real experiences from `data/venues.js` + `data/holiday.js` (name, venue, price for two, hours, map position)
 - `ADDONS`: optional stops after the core
 - `SEED_PROFILES`: pre-made people to match with
 - `INTEREST_GROUPS`: the interest chips
 
-Venue names are fictional placeholders and perks are concept perks, not real partnerships. Map positions use the stylized map's coordinates (x 0–358, y 28–234).
+Venues are real places (`data/venues.js`, sources in `docs/real-venues.md`; holiday ones in `data/holiday.js`). Prices are what you pay at the venue — no partnerships yet. Rewards are handed out by the Date Quest team. **All NYC** includes every place from the North Brooklyn and Midtown maps too. Map positions use the stylized map's coordinates (x 0–358, y 28–234).
 
 ## Testing with people who already know each other
 
@@ -86,7 +86,8 @@ Every main date, sidequest and quest card in the app comes from three files:
 | File | What's in it |
 | --- | --- |
 | `data/holiday.js` | Real NYC winter events (Midtown, All NYC, some North Brooklyn): dates, prices, ticket links, rewards |
-| `data/catalog.js` | Made-up Brooklyn demo routes, interest tags, regions, demo people |
+| `data/venues.js` | Real year-round places for all three maps (sources in `docs/real-venues.md`) |
+| `data/catalog.js` | Interest tags, regions, demo people; old placeholder venues kept only for past plans |
 | `data/quests.js` | The 3 quest cards (secret / pick / dare) for each sidequest |
 
 **See everything in one table:** [`docs/route-library.csv`](docs/route-library.csv). GitHub shows it as a searchable table. It's generated from the files above, so don't edit it by hand.

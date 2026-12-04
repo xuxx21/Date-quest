@@ -1,8 +1,9 @@
 import { HOLIDAY_CORES, HOLIDAY_ADDONS } from './holiday';
+import { REAL_CORES, REAL_ADDONS } from './venues';
 
 // Static content for the demo. Teammates can edit this file without touching any app code.
 // Map coordinates (x, y) are in the stylized map's space (358 × 206, see components/MapCanvas).
-// Venue names are fictional placeholders and perks are concept perks, not real partnerships.
+// Live venues are real places: see data/venues.js (year-round) and data/holiday.js (holiday season).
 
 export const INTEREST_GROUPS = [
   { id: 'food', label: 'Food', tile: '#FFD9E3', items: [
@@ -79,8 +80,9 @@ export const DAYS = [
   { id: 'sun', label: 'Sun', long: 'Sunday' },
 ];
 
-// Core = the bookable 60–90 min experience. Price is for two.
-const BASE_CORES = [
+// RETIRED: the original fictional placeholder venues. Never recommended any more; kept only so plans
+// people already made with them still open. Core = the 60–90 min experience. Price is for two.
+const RETIRED_CORES = [
   { id: 'side-b', name: 'Secret listening-bar session', venue: 'Side B Listening Room', short: 'a secret listening bar',
     tags: ['live-gigs', 'jazz', 'hidden-bars', 'records', 'dj-sets'], x: 150, y: 96, open: 17, close: 23, mins: 90, price: 24,
     perks: ['$3 back', 'Free welcome drink'], blurb: 'Vinyl-only room behind a record shop. Each of you picks one record.' },
@@ -124,7 +126,7 @@ const BASE_CORES = [
 // Venue names are fictional placeholders; rewards are concept perks, not real partnerships.
 // open/close: hours in 24h (25 = 1 am). mins: suggested length. days: only on these days (else any day).
 // Hours are estimates for the prototype; edit them freely.
-const BASE_ADDONS = [
+const RETIRED_ADDONS = [
   { id: 'dumplings', name: 'Dumpling tasting for two', label: 'PARTNER DEAL', tags: ['hole-in-the-wall', 'ramen'], x: 170, y: 110, ticket: 18, until: 'til 1 am', open: 12, close: 25, mins: 45, tile: '#FFD9E3',
     reward: 'An extra plate of dumplings', perk: '$2 back' },
   { id: 'rooftop-vinyl', name: 'Rooftop vinyl session', label: 'HOST DJ', tags: ['records', 'live-gigs', 'rooftops', 'dj-sets'], x: 160, y: 180, ticket: 24, until: 'starts 8:00', open: 20, close: 24, mins: 60, tile: '#D3EBFF',
@@ -217,8 +219,25 @@ export const SEED_PROFILES = [
     opener: op('{x}, love it', '{x}? you have good taste') },
 ];
 
-export const CORES = [...BASE_CORES.map(c => ({ region: 'brooklyn', ...c })), ...HOLIDAY_CORES];
-export const ADDONS = [...BASE_ADDONS.map(a => ({ region: 'brooklyn', ...a })), ...HOLIDAY_ADDONS];
+// What gets recommended. ALL_* also includes retired placeholders, for looking up old plans by id.
+export const CORES = [...REAL_CORES, ...HOLIDAY_CORES];
+export const ADDONS = [...REAL_ADDONS, ...HOLIDAY_ADDONS];
+export const ALL_CORES = [...CORES, ...RETIRED_CORES.map(c => ({ region: 'brooklyn', retired: true, ...c }))];
+export const ALL_ADDONS = [...ADDONS, ...RETIRED_ADDONS.map(a => ({ region: 'brooklyn', retired: true, ...a }))];
+
+// "All NYC" includes every place: the North Brooklyn and Midtown maps are drawn inside the citywide map
+// (Greenpoint/Williamsburg next to the Queens border, Midtown in the middle of the Manhattan strip).
+const IN_CITY = {
+  brooklyn: { from: [0, 28, 358, 206], to: [160, 150, 40, 26] },
+  midtown: { from: [64, 34, 238, 200], to: [145, 96, 20, 28] },
+};
+export const inRegion = (item, region) => region === 'citywide' || (item.region || 'brooklyn') === region;
+// Position of a place (or a person's home, which is stored on the Brooklyn map) on the given region's map.
+export function posIn(item, region, from = item.region || 'brooklyn') {
+  if (region !== 'citywide' || from === 'citywide' || !IN_CITY[from]) return { x: item.x, y: item.y };
+  const { from: [fx, fy, fw, fh], to: [tx, ty, tw, th] } = IN_CITY[from];
+  return { x: Math.round(tx + ((item.x - fx) / fw) * tw), y: Math.round(ty + ((item.y - fy) / fh) * th) };
+}
 
 // Where a date can happen. Each region has its own stylized map in components/MapCanvas.
 // metersPerUnit converts map distance to minutes; citywide trips are by subway.
