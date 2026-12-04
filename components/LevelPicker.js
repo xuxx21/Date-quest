@@ -1,9 +1,12 @@
 'use client';
 import { LEVELS } from '@/data/levels';
 import { Icon } from '@/components/ui';
+import { DEMO } from '@/lib/db';
 
 // Close opens on a second date with the same person, or for a linked couple (couple / friend mode).
+// Demo mode (no Supabase keys) opens it too, so Close can be shown in a demo.
 export function closeUnlocked({ plans, planId, partnerId, profile, partner }) {
+  if (DEMO) return true;
   const couple = (profile?.partnerId && profile.partnerId === partnerId) || (partner?.partnerId && partner.partnerId === profile?.id);
   const metBefore = (plans || []).some(p => p.id !== planId && p.status === 'ended' && [p.user_a, p.user_b].includes(partnerId));
   return !!(couple || metBefore);
