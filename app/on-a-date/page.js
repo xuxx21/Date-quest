@@ -121,7 +121,7 @@ export default function OnADate() {
   const undone = qs.quests.filter(q => !qs.done.has(q.id));
   const shown = undone.length ? undone[peek % undone.length] : null;
   const shownNo = shown ? qs.quests.indexOf(shown) + 1 : 0;
-  const addons = addonsFor(core, profile.area);
+  const addons = addonsFor(core, profile.area, 4, { start: plan.start, day: plan.day });
   const chosen = v.sq ? [v.sq] : [];
   const clock = new Date(now).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
 

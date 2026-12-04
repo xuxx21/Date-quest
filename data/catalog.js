@@ -122,22 +122,24 @@ const BASE_CORES = [
 // Sidequests = paid add-on activities near the core. Buying a ticket (price is for two) unlocks a pack of
 // quest cards for that place (data/quests.js); finishing all of them unlocks the venue's reward.
 // Venue names are fictional placeholders; rewards are concept perks, not real partnerships.
+// open/close: hours in 24h (25 = 1 am). mins: suggested length. days: only on these days (else any day).
+// Hours are estimates for the prototype; edit them freely.
 const BASE_ADDONS = [
-  { id: 'dumplings', name: 'Dumpling tasting for two', label: 'PARTNER DEAL', tags: ['hole-in-the-wall', 'ramen'], x: 170, y: 110, ticket: 18, until: 'til 1 am', tile: '#FFD9E3',
+  { id: 'dumplings', name: 'Dumpling tasting for two', label: 'PARTNER DEAL', tags: ['hole-in-the-wall', 'ramen'], x: 170, y: 110, ticket: 18, until: 'til 1 am', open: 12, close: 25, mins: 45, tile: '#FFD9E3',
     reward: 'An extra plate of dumplings', perk: '$2 back' },
-  { id: 'rooftop-vinyl', name: 'Rooftop vinyl session', label: 'HOST DJ', tags: ['records', 'live-gigs', 'rooftops', 'dj-sets'], x: 160, y: 180, ticket: 24, until: 'starts 8:00', tile: '#D3EBFF',
+  { id: 'rooftop-vinyl', name: 'Rooftop vinyl session', label: 'HOST DJ', tags: ['records', 'live-gigs', 'rooftops', 'dj-sets'], x: 160, y: 180, ticket: 24, until: 'starts 8:00', open: 20, close: 24, mins: 60, tile: '#D3EBFF',
     reward: 'The DJ plays your song', perk: '$3 back' },
-  { id: 'pier-photo', name: 'Pier photo hunt', label: 'OUTDOORS', tags: ['park-walks', 'photo-walks', 'sunsets'], x: 84, y: 100, ticket: 12, until: 'until sunset', tile: '#FFEB99',
+  { id: 'pier-photo', name: 'Pier photo hunt', label: 'OUTDOORS', tags: ['park-walks', 'photo-walks', 'sunsets'], x: 84, y: 100, ticket: 12, until: 'until sunset', open: 10, close: 16.5, mins: 45, tile: '#FFEB99',
     reward: 'A printed photo strip of you two', perk: 'Prints included' },
-  { id: 'dessert-bar', name: 'Tiny dessert bar flight', label: 'SWEET', tags: ['dessert', 'coffee', 'tea'], x: 188, y: 150, ticket: 16, until: 'til 11 pm', tile: '#D3F0C6',
+  { id: 'dessert-bar', name: 'Tiny dessert bar flight', label: 'SWEET', tags: ['dessert', 'coffee', 'tea'], x: 188, y: 150, ticket: 16, until: 'til 11 pm', open: 12, close: 23, mins: 40, tile: '#D3F0C6',
     reward: 'A free dessert to share', perk: '10% back' },
-  { id: 'wine-counter', name: 'Natural-wine blind tasting', label: 'GUESS THE GLASS', tags: ['natural-wine', 'hidden-bars'], x: 214, y: 200, ticket: 28, until: 'til midnight', tile: '#D3EBFF',
+  { id: 'wine-counter', name: 'Natural-wine blind tasting', label: 'GUESS THE GLASS', tags: ['natural-wine', 'hidden-bars'], x: 214, y: 200, ticket: 28, until: 'til midnight', open: 17, close: 24, mins: 60, tile: '#D3EBFF',
     reward: 'A free glass each', perk: '$3 back' },
-  { id: 'pinball', name: 'Pinball duel', label: 'HANDS-ON', tags: ['arcades', 'board-games', 'craft-beer'], x: 238, y: 92, ticket: 14, until: 'til 2 am', tile: '#D3EBFF',
+  { id: 'pinball', name: 'Pinball duel', label: 'HANDS-ON', tags: ['arcades', 'board-games', 'craft-beer'], x: 238, y: 92, ticket: 14, until: 'til 2 am', open: 14, close: 26, mins: 45, tile: '#D3EBFF',
     reward: '10 free plays next time', perk: '$1 back' },
-  { id: 'bookshop', name: 'Late bookshop swap', label: 'QUIET', tags: ['bookstores', 'coffee'], x: 128, y: 104, ticket: 14, until: 'til 10 pm', tile: '#D3F0C6',
+  { id: 'bookshop', name: 'Late bookshop swap', label: 'QUIET', tags: ['bookstores', 'coffee'], x: 128, y: 104, ticket: 14, until: 'til 10 pm', open: 10, close: 22, mins: 40, tile: '#D3F0C6',
     reward: '20% off a book for each other', perk: 'Tote bag' },
-  { id: 'night-market', name: 'Night-market stamp crawl', label: 'FOOD', tags: ['food-markets', 'hole-in-the-wall', 'flea-markets'], x: 100, y: 196, ticket: 20, until: 'Sat–Sun', tile: '#FFD9E3',
+  { id: 'night-market', name: 'Night-market stamp crawl', label: 'FOOD', tags: ['food-markets', 'hole-in-the-wall', 'flea-markets'], x: 100, y: 196, ticket: 20, until: 'Sat–Sun', open: 16, close: 23, mins: 60, days: ['sat', 'sun'], tile: '#FFD9E3',
     reward: 'A free dish at the last stall', perk: '$2 back' },
 ];
 
