@@ -3,14 +3,15 @@ import { useParams, useRouter, useSearchParams } from 'next/navigation';
 import { Suspense, useCallback, useEffect, useState } from 'react';
 import { getPlan, listMessages, sendMessage, subscribePlan, isSeed } from '@/lib/db';
 import { loadPlanView } from '@/lib/plan';
-import { questState } from '@/lib/quest';
+import { questState, inviteOverlap } from '@/lib/quest';
 import { Icon, Avatar, Back, useMe, DemoBanner } from '@/components/ui';
 
-const KIND_LABEL = { secret: 'SECRET ANSWER', pick: 'PICK ONE', dare: 'QUEST DROP' };
+const KIND_LABEL = { secret: 'SECRET ANSWER', pick: 'PICK ONE', dare: 'QUEST DROP', invite: 'ONLY IF YOU BOTH WANT' };
 const KIND_HINT = {
   secret: 'Answer in secret. Both answers reveal at the same time.',
   pick: 'Pick in secret. Both picks reveal at the same time.',
   dare: 'Do it for real, then tap Done.',
+  invite: 'Only what you both tick is shown, never who ticked what. Ticking nothing is fine too.',
 };
 
 export default function QuestPage() {
@@ -26,6 +27,7 @@ function Quest() {
   const [msgs, setMsgs] = useState([]);
   const [draft, setDraft] = useState('');
   const [revealed, setRevealed] = useState(false);
+  const [ticks, setTicks] = useState([]);
 
   const refresh = useCallback(async () => {
     const p = await getPlan(id);
@@ -44,11 +46,11 @@ function Quest() {
   // Pre-made matches answer a couple of seconds after you lock in.
   useEffect(() => {
     if (!quest || !v || !isSeed(v.partnerId) || quest.kind === 'dare' || mine === undefined || theirs !== undefined) return;
-    const t = setTimeout(async () => { await sendMessage(id, { sender: v.partnerId, kind: 'answer', body: JSON.stringify({ q: quest.id, a: quest.seed }) }); refresh(); }, 2200);
+    const t = setTimeout(async () => { await sendMessage(id, { sender: v.partnerId, kind: 'answer', body: JSON.stringify({ q: quest.id, a: Array.isArray(quest.seed) ? JSON.stringify(quest.seed) : quest.seed }) }); refresh(); }, 2200);
     return () => clearTimeout(t);
   }, [quest?.id, mine, theirs]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  useEffect(() => { setRevealed(false); setDraft(''); }, [quest?.id]);
+  useEffect(() => { setRevealed(false); setDraft(''); setTicks([]); }, [quest?.id]);
   useEffect(() => { if (v && !quest) router.replace('/on-a-date'); }, [v, quest, router]);
 
   if (loading || !v) return <div className="screen" />;
@@ -56,13 +58,16 @@ function Quest() {
 
   const { partner } = v;
   const n = qs.quests.indexOf(quest) + 1;
-  const lockIn = async a => { if (!a?.trim()) return; await sendMessage(id, { sender: user.id, kind: 'answer', body: JSON.stringify({ q: quest.id, a: a.trim() }) }); refresh(); };
+  const lockIn = async a => { if (typeof a !== 'string' || !a.trim()) return; await sendMessage(id, { sender: user.id, kind: 'answer', body: JSON.stringify({ q: quest.id, a: a.trim() }) }); refresh(); };
   const finish = async (skip = false) => {
     await sendMessage(id, { sender: user.id, kind: 'quest_done', body: (skip ? 'skip:' : '') + quest.id });
     router.push('/on-a-date');
   };
   const both = mine !== undefined && theirs !== undefined;
-  const same = both && mine.toLowerCase() === theirs.toLowerCase();
+  const invite = quest.kind === 'invite';
+  const same = both && !invite && mine.toLowerCase() === theirs.toLowerCase();
+  const overlap = invite && both ? inviteOverlap(mine, theirs) : [];
+  const tick = o => setTicks(t => t.includes(o) ? t.filter(x => x !== o) : [...t, o]);
 
   return (
     <>
@@ -103,13 +108,37 @@ function Quest() {
               </div>
             )}
 
-            {quest.kind !== 'dare' && (
+            {invite && mine === undefined && (
               <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-                <Row person={user} name="You" state={mine === undefined ? 'thinking' : 'locked'} answer={revealed ? mine : null} />
-                <Row person={partner} name={partner.name} state={theirs === undefined ? (mine === undefined ? 'thinking' : 'writing') : 'locked'} answer={revealed ? theirs : null} />
+                <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+                  {quest.options.map(o => (
+                    <button key={o} className="chip" aria-pressed={ticks.includes(o)} onClick={() => tick(o)}
+                      style={{ height: 42, padding: '0 16px', fontSize: 14, background: ticks.includes(o) ? '#FFD9E3' : undefined, borderColor: ticks.includes(o) ? '#E23B2A' : undefined }}>
+                      {ticks.includes(o) ? '✓ ' : ''}{o}
+                    </button>
+                  ))}
+                </div>
+                <button className="btn dark sm" style={{ flex: 'none' }} onClick={() => lockIn(JSON.stringify(ticks))}>
+                  <Icon name="lock" color="#fff" size={13} />{ticks.length ? 'Lock in' : 'Not tonight · lock in'}
+                </button>
               </div>
             )}
-            {revealed && (
+
+            {quest.kind !== 'dare' && (
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+                <Row person={user} name="You" state={mine === undefined ? 'thinking' : 'locked'} answer={revealed && !invite ? mine : null} />
+                <Row person={partner} name={partner.name} state={theirs === undefined ? (mine === undefined ? 'thinking' : 'writing') : 'locked'} answer={revealed && !invite ? theirs : null} />
+              </div>
+            )}
+            {revealed && invite && (
+              <div className="rise" style={{ padding: 12, borderRadius: 8, background: overlap.length ? '#FFD9E3' : '#FFF1D9', display: 'flex', flexDirection: 'column', gap: 4, textAlign: 'center' }}>
+                <span style={{ fontSize: 15, fontWeight: 800 }}>{overlap.length ? 'You both said yes to' : 'Saved for another time'}</span>
+                {overlap.length
+                  ? <span style={{ fontSize: 14 }}>{overlap.join(' · ')}</span>
+                  : <span className="sub" style={{ fontSize: 12 }}>Nothing matched tonight, and that’s completely fine. No one sees who ticked what.</span>}
+              </div>
+            )}
+            {revealed && !invite && (
               <span className="rise" style={{ fontSize: 14, fontWeight: 800, textAlign: 'center', color: same ? '#1E8E4E' : '#2E8B3E' }}>
                 {same ? '✨ Same answer. That’s a sign.' : quest.kind === 'pick' ? 'Different picks — argue it out.' : 'Now tell each other why.'}
               </span>
@@ -119,7 +148,7 @@ function Quest() {
           <div className="card" style={{ padding: '12px 14px', display: 'flex', alignItems: 'center', gap: 12 }}>
             <span className="tile" style={{ background: '#FFEB99' }}><Icon name="gift" size={15} /></span>
             <span style={{ flex: 1, fontSize: 13, fontWeight: 600 }}>
-              {qs.toReward > 1 ? `${qs.toReward} more stamps unlock ${v.sq.reward.toLowerCase()}` : `This stamp unlocks ${v.sq.reward.toLowerCase()}`}
+              {quest.optional ? `Bonus stamp · skipping it never costs you ${v.sq.reward.toLowerCase()}` : qs.toReward > 1 ? `${qs.toReward} more stamps unlock ${v.sq.reward.toLowerCase()}` : `This stamp unlocks ${v.sq.reward.toLowerCase()}`}
             </span>
             <span className="tag" style={{ background: '#FFD23F' }}>+1 ★</span>
           </div>
@@ -130,7 +159,7 @@ function Quest() {
         {quest.kind === 'dare'
           ? <button className="btn primary" onClick={() => finish()}><Icon name="check" color="#fff" width={2.4} />We did it · +1 ★</button>
           : !revealed
-            ? <button className="btn primary" disabled={!both} onClick={() => setRevealed(true)}>{both ? 'Reveal answers' : mine === undefined ? 'Answer to unlock' : `Waiting for ${partner.name}…`}</button>
+            ? <button className="btn primary" disabled={!both} onClick={() => setRevealed(true)}>{both ? (invite ? 'Reveal together' : 'Reveal answers') : mine === undefined ? 'Answer to unlock' : `Waiting for ${partner.name}…`}</button>
             : <button className="btn primary" onClick={() => finish()}>Collect stamp · +1 ★</button>}
       </div>
     </>

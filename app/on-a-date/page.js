@@ -2,15 +2,17 @@
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useState } from 'react';
-import { listMyPlans, listMessages, updatePlan, sendMessage, subscribePlan } from '@/lib/db';
+import { listMyPlans, listMessages, updatePlan, sendMessage, subscribePlan, isSeed } from '@/lib/db';
 import { loadPlanView } from '@/lib/plan';
-import { questState } from '@/lib/quest';
+import { questState, levelState } from '@/lib/quest';
 import { addonsFor } from '@/lib/match';
 import { rewardCode, cookieCode } from '@/lib/quest';
 import MapCanvas from '@/components/MapCanvas';
+import LevelPicker, { closeUnlocked } from '@/components/LevelPicker';
+import { levelName } from '@/data/levels';
 import { TabBar, Avatar, Icon, useMe, DemoBanner } from '@/components/ui';
 
-const KIND_LABEL = { secret: 'SECRET ANSWER', pick: 'PICK ONE', dare: 'QUEST DROP' };
+const KIND_LABEL = { secret: 'SECRET ANSWER', pick: 'PICK ONE', dare: 'QUEST DROP', invite: 'ONLY IF YOU BOTH WANT' };
 
 // Tab 2 — the date itself. booked → Start → live view with quests → End → rate.
 export default function OnADate() {
@@ -21,9 +23,13 @@ export default function OnADate() {
   const [msgs, setMsgs] = useState([]);
   const [peek, setPeek] = useState(0); // "Another idea" cycles the quest shown
   const [now, setNow] = useState(Date.now());
+  const [plans, setPlans] = useState([]);
+  const [pick, setPick] = useState(null); // level picked before starting the sidequest
+  const [changing, setChanging] = useState(false);
 
   const load = useCallback(async () => {
     const ps = await listMyPlans(user.id);
+    setPlans(ps);
     const p = ps.find(x => x.status === 'live') ?? ps.find(x => x.status === 'booked');
     setLastEnded(ps.find(x => x.status === 'ended') ?? null);
     if (!p) return setV(null);
@@ -34,6 +40,15 @@ export default function OnADate() {
   useEffect(() => { if (user) load(); }, [user, load]);
   useEffect(() => { if (v?.plan?.id) return subscribePlan(v.plan.id, load); }, [v?.plan?.id, load]);
   useEffect(() => { const t = setInterval(() => setNow(Date.now()), 20000); return () => clearInterval(t); }, []);
+
+  // Pre-made matches make their own secret level pick a moment after you make yours.
+  useEffect(() => {
+    if (!v?.plan || !user || !isSeed(v.partnerId)) return;
+    const lv = levelState(msgs, user.id, v.partnerId);
+    if (!lv.mine || lv.theirs) return;
+    const t = setTimeout(async () => { await sendMessage(v.plan.id, { sender: v.partnerId, kind: 'level', body: 'close' }); load(); }, 1500);
+    return () => clearTimeout(t);
+  }, [msgs]); // eslint-disable-line react-hooks/exhaustive-deps
 
   if (loading || v === undefined) return <><div className="screen" /><TabBar /></>;
 
@@ -66,8 +81,20 @@ export default function OnADate() {
     load();
   };
 
+  const closeOk = closeUnlocked({ plans, planId: plan.id, partnerId: v.partnerId, profile, partner });
+  const myPick = pick ?? qs.level.mine;
+
   const startSidequest = async () => {
+    if (!myPick) return;
+    if (myPick !== qs.level.mine) await sendMessage(plan.id, { sender: user.id, kind: 'level', body: myPick });
     await sendMessage(plan.id, { sender: user.id, kind: 'sq_start', body: plan.sidequest });
+    load();
+  };
+
+  const changeLevel = async id => {
+    setChanging(false);
+    if (id === qs.level.mine) return;
+    await sendMessage(plan.id, { sender: user.id, kind: 'level', body: id });
     load();
   };
 
@@ -163,7 +190,8 @@ export default function OnADate() {
               <span className="sticker" style={{ background: '#FFFDF7' }}>SIDEQUEST · QUESTS READY</span>
               <span style={{ fontSize: 16, fontWeight: 800 }}>{v.sq.name}</span>
               <span className="sub" style={{ fontSize: 12, color: '#6B4740' }}>{qs.quests.length} quest games inside · finish all → 🎁 {v.sq.reward.toLowerCase()}</span>
-              <button className="btn dark sm" style={{ flex: 'none', height: 44 }} onClick={startSidequest}><Icon name="pin" color="#fff" size={14} />We’re here · start sidequest</button>
+              <LevelPicker value={myPick} onPick={setPick} closeOk={closeOk} partnerName={partner.name} />
+              <button className="btn dark sm" style={{ flex: 'none', height: 44 }} onClick={startSidequest} disabled={!myPick}><Icon name="pin" color="#fff" size={14} />{myPick ? 'We’re here · start sidequest' : 'Pick a level to start'}</button>
             </div>
           ) : shown ? (
             <div className="rise" key={shown.id} style={{ position: 'relative', borderRadius: 6, border: '1.5px solid #E23B2A', background: '#FFEB99', padding: '22px 14px 14px', display: 'flex', flexDirection: 'column', gap: 12, marginTop: 6 }}>
@@ -194,6 +222,19 @@ export default function OnADate() {
             <span className="sub" style={{ fontSize: 12, textAlign: 'center' }}>
               {qs.toReward} more stamp{qs.toReward === 1 ? '' : 's'} unlock{qs.toReward === 1 ? 's' : ''} 🎁 {v.sq.reward.toLowerCase()}
             </span>
+          )}
+
+          {v.sq && plan.sidequest_paid && qs.started && (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 8, padding: '10px 12px', borderRadius: 6, background: '#FFFDF7', border: '1px dashed #E8D2AE' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                <span style={{ flex: 1, fontSize: 12 }}>
+                  <b>Tonight’s games: {levelName(qs.level.level)}</b>
+                  {qs.level.waiting ? ` · Easy until ${partner.name} picks` : ' · the lower of your two picks'}
+                </span>
+                <button className="pill" style={{ background: '#FFF1D9' }} onClick={() => setChanging(c => !c)}>{changing ? 'Close' : 'Change'}</button>
+              </div>
+              {changing && <LevelPicker value={qs.level.mine} onPick={changeLevel} closeOk={closeOk} partnerName={partner.name} />}
+            </div>
           )}
 
           {[core, v.sq].filter(it => it && qs.bonuses[it.id]?.[user.id]).map(it => (

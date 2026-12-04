@@ -146,8 +146,24 @@ export const PACKS = {
 };
 
 import { HOLIDAY_PACKS } from './holiday';
+import { WARM_SECRET, WARM_PICK, INVITE } from './levels';
 Object.assign(PACKS, HOLIDAY_PACKS);
 
-export function questsFor(sidequestId) {
-  return PACKS[sidequestId] ?? [];
+// level: 'easy' | 'warm' | 'close' (see data/levels.js). key keeps the warm cards stable for one plan.
+export function questsFor(sidequestId, level = 'easy', key = '') {
+  const base = PACKS[sidequestId] ?? [];
+  if (!base.length || level === 'easy') return base;
+  let h = 7;
+  for (const c of String(key) + sidequestId) h = (h * 31 + c.charCodeAt(0)) >>> 0;
+  const warmSecret = WARM_SECRET[h % WARM_SECRET.length];
+  const warmPick = WARM_PICK[(h >>> 4) % WARM_PICK.length];
+  // Keep the venue's dare; the first two non-dare cards become warm ones.
+  let swapped = 0;
+  const pack = base.map(q => {
+    if (q.kind === 'dare' || swapped >= 2) return q;
+    swapped += 1;
+    return swapped === 1 ? warmSecret : warmPick;
+  });
+  if (swapped === 0) pack[pack.length - 1] = warmSecret;
+  return level === 'close' ? [...pack, INVITE] : pack;
 }
