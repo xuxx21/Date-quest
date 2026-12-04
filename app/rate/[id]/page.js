@@ -46,7 +46,7 @@ export default function Rate() {
   const { partner, core } = v;
   const moments = [
     core.short.replace(/^an? /, ''),
-    ...qs.quests.filter(q => qs.completed.has(q.id)).map(q => q.title),
+    ...qs.quests.filter(q => qs.completed.has(q.id) && q.kind !== 'invite').map(q => q.title),
     ...(v.sq ? [v.sq.name] : []),
   ].slice(0, 6);
   const set = (k, val) => setA(s => ({ ...s, [k]: val }));

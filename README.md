@@ -89,6 +89,7 @@ Every main date, sidequest and quest card in the app comes from three files:
 | `data/venues.js` | Real year-round places for all three maps (sources in `docs/real-venues.md`) |
 | `data/catalog.js` | Interest tags, regions, demo people; old placeholder venues kept only for past plans |
 | `data/quests.js` | The 3 quest cards (secret / pick / dare) for each sidequest |
+| `data/levels.js` | Quest levels: Easy (venue pack), Warm (deeper questions), Close (adds an “only if you both want to” card). Each person picks in secret; the lower pick is played. Close opens on a second date or for a linked couple. |
 
 **See everything in one table:** [`docs/route-library.csv`](docs/route-library.csv). GitHub shows it as a searchable table. It's generated from the files above, so don't edit it by hand.
 

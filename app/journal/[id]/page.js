@@ -4,7 +4,7 @@ import { useParams } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { getPlan, getMyRating, listMessages, hasMutualRematch } from '@/lib/db';
 import { loadPlanView, dayLabel } from '@/lib/plan';
-import { questState } from '@/lib/quest';
+import { questState, inviteOverlap } from '@/lib/quest';
 import { rewardCode } from '@/lib/quest';
 import { Icon, Back, useMe, DemoBanner } from '@/components/ui';
 import { Sketch, sketchFor } from '@/components/Doodles';
@@ -110,14 +110,16 @@ export default function Journal() {
                 <div key={q.id} className="rise" style={{ background: '#FFFDF7', padding: 8, paddingBottom: 12, borderRadius: 6, boxShadow: '0 2px 10px rgba(58,31,28,.10)', border: '1px solid #F0DFC4', transform: `rotate(${i % 2 ? 2 : -2}deg)`, display: 'flex', flexDirection: 'column', gap: 8, animationDelay: `${i * 0.08}s` }}>
                   <div style={{ height: 112, borderRadius: 3, background: TILES[i % 4], display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 2, padding: 6, textAlign: 'center' }}>
                     <Sketch kind={sketchFor(q)} size={q.kind === 'dare' ? 76 : 56} />
-                    {q.kind !== 'dare' && <span style={{ fontSize: 11, fontWeight: 700, lineHeight: 1.25, display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>{ans[user.id] ?? '—'} <span style={{ opacity: .5 }}>&amp;</span> {ans[v.partnerId] ?? '—'}</span>}
+                    {q.kind === 'invite'
+                      ? <span style={{ fontSize: 11, fontWeight: 700, lineHeight: 1.25 }}>{inviteOverlap(ans[user.id], ans[v.partnerId]).join(' · ') || 'Saved for another time'}</span>
+                      : q.kind !== 'dare' && <span style={{ fontSize: 11, fontWeight: 700, lineHeight: 1.25, display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>{ans[user.id] ?? '—'} <span style={{ opacity: .5 }}>&amp;</span> {ans[v.partnerId] ?? '—'}</span>}
                   </div>
                   <span style={{ fontSize: 12, fontWeight: 700, padding: '0 4px' }}>{q.title}</span>
                 </div>
               );
             })}
           </div>
-          {played.filter(q => q.kind !== 'dare').slice(0, 1).map(q => {
+          {played.filter(q => q.kind !== 'dare' && q.kind !== 'invite').slice(0, 1).map(q => {
             const ans = qs.answers[q.id] || {};
             return (
               <div key={q.id} className="card bold" style={{ padding: 14, display: 'flex', flexDirection: 'column', gap: 6 }}>
